@@ -78,6 +78,9 @@ class DeviceRowView(context: Context) : View(context) {
         val textRight = rect.right - rightBlock
 
         // Name
+        // Echte Namen fett/hell, abgeleitete Geräteart normal/gedämpft
+        namePaint.isFakeBoldText = d.hasName
+        namePaint.color = if (d.hasName) Palette.text else 0xFFB8C4CE.toInt()
         namePaint.alpha = alpha
         canvas.drawText(fit(d.displayName, namePaint, textRight - left), left, rect.top + dp(24f), namePaint)
 

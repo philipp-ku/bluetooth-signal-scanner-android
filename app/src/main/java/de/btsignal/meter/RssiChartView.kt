@@ -81,7 +81,7 @@ class RssiChartView(context: Context, private val store: DeviceStore) : View(con
 
         // Welche Geräte zeichnen?
         val selected = store.get(store.selected)
-        val active = store.sortedByStrength(now).filter { !it.isStale(now) }.take(maxLines).toMutableList()
+        val active = store.visible(now).filter { !it.isStale(now) }.take(maxLines).toMutableList()
         if (selected != null && selected !in active) active.add(selected)
 
         if (active.isEmpty()) {
@@ -124,7 +124,7 @@ class RssiChartView(context: Context, private val store: DeviceStore) : View(con
         var x = plot.left
         var y = dp(16f)
         for (d in active) {
-            val label = ellipsize(d.name ?: d.address.takeLast(5), 12)
+            val label = ellipsize(d.name ?: d.vendor?.substringBefore(" ·") ?: d.address.takeLast(5), 12)
             val w = dp(14f) + legendPaint.measureText(label) + dp(10f)
             if (x + w > width) {
                 if (y > dp(20f)) break

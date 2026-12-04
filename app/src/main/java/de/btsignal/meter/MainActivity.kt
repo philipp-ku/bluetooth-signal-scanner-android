@@ -43,6 +43,7 @@ class MainActivity : Activity() {
     private lateinit var detailText: TextView
     private lateinit var tabChart: TextView
     private lateinit var tabRadar: TextView
+    private lateinit var minRssiChip: TextView
 
     private var showRadar = false
     private var resumeScanOnStart = false
@@ -58,6 +59,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         scanner = BtScanner(this, store) { msg -> statusText.text = msg }
+        loadFilters()
         @Suppress("DEPRECATION")
         window.statusBarColor = Palette.bg
         @Suppress("DEPRECATION")
@@ -192,13 +194,15 @@ class MainActivity : Activity() {
     private fun refresh() {
         val now = SystemClock.elapsedRealtime()
         store.prune(now)
-        val devices = store.sortedByStrength(now)
+        val devices = store.visible(now)
         listAdapter.submit(devices, now)
 
         val active = devices.count { !it.isStale(now) }
         val strongest = devices.firstOrNull { !it.isStale(now) }
+        val hidden = store.size - devices.size
         summaryText.text = buildString {
-            append("$active aktiv · ${devices.size} gesamt")
+            append("$active aktiv · ${devices.size} angezeigt")
+            if (hidden > 0) append(" · $hidden ausgefiltert")
             if (strongest != null) append(" · stärkstes: ${ellipsize(strongest.displayName, 18)} (${strongest.smoothedRssi} dBm)")
         }
 
@@ -291,7 +295,46 @@ class MainActivity : Activity() {
             isChecked = true
             setOnCheckedChangeListener { _, checked -> scanner.classicEnabled = checked }
         })
-        controls.addView(TextView(this).apply {
+        root.addView(controls)
+
+        // Filterzeile
+        val filters = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(pad, 0, pad, dpi(6f))
+        }
+        filters.addView(CheckBox(this).apply {
+            text = "Nur mit Namen"
+            setTextColor(Palette.text)
+            textSize = 13f
+            isChecked = store.namedOnly
+            setOnCheckedChangeListener { _, checked ->
+                store.namedOnly = checked
+                saveFilters()
+                refresh()
+            }
+        })
+        minRssiChip = TextView(this).apply {
+            textSize = 13f
+            gravity = Gravity.CENTER
+            setTextColor(Palette.text)
+            setPadding(dpi(12f), dpi(6f), dpi(12f), dpi(6f))
+            background = GradientDrawable().apply {
+                cornerRadius = dp(15f)
+                setColor(Palette.surface)
+                setStroke(dpi(1f), Palette.grid)
+            }
+            setOnClickListener {
+                val i = MIN_RSSI_STEPS.indexOf(store.minRssi)
+                store.minRssi = MIN_RSSI_STEPS[(i + 1) % MIN_RSSI_STEPS.size]
+                saveFilters()
+                updateMinRssiChip()
+                refresh()
+            }
+        }
+        filters.addView(minRssiChip, LinearLayout.LayoutParams(-2, -2).apply { leftMargin = dpi(6f) })
+        filters.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
+        filters.addView(TextView(this).apply {
             text = "Leeren"
             setTextColor(Palette.accent)
             textSize = 13f
@@ -301,7 +344,8 @@ class MainActivity : Activity() {
                 refresh()
             }
         })
-        root.addView(controls)
+        root.addView(filters)
+        updateMinRssiChip()
 
         // Grafikbereich
         chart = RssiChartView(this, store)
@@ -369,6 +413,24 @@ class MainActivity : Activity() {
         styleTab(tabRadar, radarOn)
     }
 
+    private fun updateMinRssiChip() {
+        minRssiChip.text = store.minRssi?.let { "Signal ≥ $it dBm" } ?: "Signal: alle"
+        minRssiChip.setTextColor(if (store.minRssi != null) Palette.accent else Palette.text)
+    }
+
+    private fun loadFilters() {
+        val p = getSharedPreferences("filter", MODE_PRIVATE)
+        store.namedOnly = p.getBoolean("namedOnly", false)
+        store.minRssi = p.getInt("minRssi", 0).takeIf { it != 0 && it in MIN_RSSI_STEPS }
+    }
+
+    private fun saveFilters() {
+        getSharedPreferences("filter", MODE_PRIVATE).edit()
+            .putBoolean("namedOnly", store.namedOnly)
+            .putInt("minRssi", store.minRssi ?: 0)
+            .apply()
+    }
+
     private fun updateButton() {
         val running = scanner.isRunning
         startButton.text = if (running) "Stopp" else "Start"
@@ -406,5 +468,8 @@ class MainActivity : Activity() {
     companion object {
         private const val REQ_PERMISSIONS = 1
         private const val REQ_ENABLE_BT = 2
+
+        /** Stufen für den Mindestsignal-Filter (Tippen schaltet weiter). */
+        private val MIN_RSSI_STEPS = listOf<Int?>(null, -90, -80, -70, -60)
     }
 }

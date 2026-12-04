@@ -2,6 +2,7 @@ package de.btsignal.meter
 
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothAdapter
+import android.bluetooth.BluetoothClass
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothManager
 import android.bluetooth.le.ScanCallback
@@ -75,7 +76,10 @@ class BtScanner(
             r.scanRecord?.txPowerLevel?.takeIf { it != Int.MIN_VALUE }
         }
         val name = r.scanRecord?.deviceName ?: safeName(r.device)
-        store.update(r.device.address, name, r.rssi, tx, Kind.BLE, SystemClock.elapsedRealtime())
+        store.update(
+            r.device.address, name, r.rssi, tx, Kind.BLE, SystemClock.elapsedRealtime(),
+            vendor = Vendors.fromScanRecord(r.scanRecord),
+        )
     }
 
     private fun safeName(device: BluetoothDevice): String? =
@@ -98,7 +102,16 @@ class BtScanner(
                     val rssi = intent.getShortExtra(BluetoothDevice.EXTRA_RSSI, Short.MIN_VALUE).toInt()
                     if (device != null && rssi != Short.MIN_VALUE.toInt()) {
                         val name = intent.getStringExtra(BluetoothDevice.EXTRA_NAME) ?: safeName(device)
-                        store.update(device.address, name, rssi, null, Kind.CLASSIC, SystemClock.elapsedRealtime())
+                        val btClass: BluetoothClass? = if (Build.VERSION.SDK_INT >= 33) {
+                            intent.getParcelableExtra(BluetoothDevice.EXTRA_CLASS, BluetoothClass::class.java)
+                        } else {
+                            @Suppress("DEPRECATION")
+                            intent.getParcelableExtra(BluetoothDevice.EXTRA_CLASS)
+                        }
+                        store.update(
+                            device.address, name, rssi, null, Kind.CLASSIC, SystemClock.elapsedRealtime(),
+                            vendor = btClass?.let { Vendors.fromDeviceClass(it.majorDeviceClass) },
+                        )
                     }
                 }
 

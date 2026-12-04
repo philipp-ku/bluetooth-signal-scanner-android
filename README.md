@@ -7,6 +7,8 @@ Misst die Signalstärke (RSSI, in dBm) aller Bluetooth-Geräte in der Nähe und 
 - **Verlauf**: Liniendiagramm der letzten 60 s für die 8 stärksten Geräte, farbige Qualitätsbänder (sehr gut … sehr schwach).
 - **Radar**: Geräte als Punkte, Abstand zur Mitte = geschätzte Entfernung (log. Skala 1–20 m). Die Richtung ist nicht messbar und dient nur der Unterscheidung.
 - **Liste**: Name, Adresse, Typ, geschätzte Entfernung, Stärkebalken, dBm-Wert, Signalstufen. Nach Stärke sortiert. Geräte ohne Signal seit 10 s werden ausgegraut, nach 60 s entfernt.
+- **Hersteller-Erkennung**: Geräte ohne Namen werden anhand der Advertising-Daten benannt (z. B. „Apple · iPhone/iPad/Mac“, „Apple · AirTag/Wo ist?“, „Google Fast Pair“, „Microsoft · Windows-Gerät“, „Tile-Tracker“). Abgeleitete Bezeichnungen erscheinen nicht fett.
+- **Filter**: „Nur mit Namen“ blendet Geräte ohne gesendeten Namen aus. „Signal“ schaltet die Mindeststärke um (alle / −90 / −80 / −70 / −60 dBm). Die Einstellungen bleiben gespeichert.
 - **Antippen** eines Geräts (Liste oder Radar) hebt es überall hervor und zeigt Min/Max/Anzahl der Messungen.
 
 Die Entfernung ist nur eine grobe Schätzung (Log-Distance-Modell, Referenz −59 dBm in 1 m bzw. TX-Power aus dem Advertising). Wände, Körper und Antennen verfälschen sie stark.

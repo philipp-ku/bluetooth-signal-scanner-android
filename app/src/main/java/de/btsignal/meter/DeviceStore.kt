@@ -19,6 +19,8 @@ data class RssiSample(val time: Long, val rssi: Int)
 
 class TrackedDevice(val address: String, val color: Int, val slot: Int = 0) {
     var name: String? = null
+    /** Aus den Advertising-Daten abgeleitete Geräteart/Hersteller, falls kein Name gesendet wird. */
+    var vendor: String? = null
     var txPower: Int? = null
     val kinds: EnumSet<Kind> = EnumSet.noneOf(Kind::class.java)
     val samples = ArrayDeque<RssiSample>()
@@ -67,7 +69,9 @@ class TrackedDevice(val address: String, val color: Int, val slot: Int = 0) {
         return 10.0.pow((refAt1m - smoothedRssi) / (10 * pathLossExponent))
     }
 
-    val displayName: String get() = name?.takeIf { it.isNotBlank() } ?: "Unbekanntes Gerät"
+    val hasName: Boolean get() = !name.isNullOrBlank()
+
+    val displayName: String get() = name?.takeIf { it.isNotBlank() } ?: vendor ?: "Unbekanntes Gerät"
 
     val kindLabel: String
         get() = when {
@@ -89,13 +93,23 @@ class DeviceStore {
     var totalSamples = 0L
         private set
 
-    fun update(address: String, name: String?, rssi: Int, txPower: Int?, kind: Kind, now: Long) {
+    /** Filter: nur Geräte mit gesendetem Namen anzeigen. */
+    var namedOnly = false
+
+    /** Filter: Mindest-Signalstärke in dBm (null = alle). */
+    var minRssi: Int? = null
+
+    fun update(
+        address: String, name: String?, rssi: Int, txPower: Int?, kind: Kind, now: Long,
+        vendor: String? = null,
+    ) {
         val device = devices.getOrPut(address) {
             val slot = colorIndex++
             TrackedDevice(address, Palette.device[slot % Palette.device.size], slot)
         }
         if (!name.isNullOrBlank()) device.name = name
         if (txPower != null) device.txPower = txPower
+        if (vendor != null) device.vendor = vendor
         device.kinds.add(kind)
         device.add(now, rssi)
         totalSamples++
@@ -117,6 +131,14 @@ class DeviceStore {
     /** Aktive Geräte zuerst, darin nach Signalstärke absteigend. */
     fun sortedByStrength(now: Long): List<TrackedDevice> =
         devices.values.sortedWith(compareBy<TrackedDevice>({ it.isStale(now) }, { -it.smoothedRssi }))
+
+    fun passesFilter(d: TrackedDevice): Boolean =
+        (!namedOnly || d.hasName) && (minRssi?.let { d.smoothedRssi >= it } ?: true)
+
+    /** Wie [sortedByStrength], aber nur Geräte, die den Filter passieren (für Liste und Grafiken). */
+    fun visible(now: Long): List<TrackedDevice> = sortedByStrength(now).filter(::passesFilter)
+
+    val size: Int get() = devices.size
 
     fun get(address: String?): TrackedDevice? = address?.let { devices[it] }
 

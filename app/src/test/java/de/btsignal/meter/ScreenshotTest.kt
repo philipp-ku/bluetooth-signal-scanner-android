@@ -73,13 +73,19 @@ class ScreenshotTest {
         val scannerField = MainActivity::class.java.getDeclaredField("scanner").apply { isAccessible = true }
         assertTrue("Scan sollte nach Start laufen", (scannerField.get(act) as BtScanner).isRunning)
 
-        data class Fake(val name: String?, val addr: String, val base: Double, val amp: Double, val kind: Kind, val tx: Int?)
+        data class Fake(
+            val name: String?, val addr: String, val base: Double, val amp: Double, val kind: Kind, val tx: Int?,
+            val vendor: String? = null,
+        )
         val fakes = listOf(
             Fake("Galaxy Buds2", "4C:A1:61:0B:22:9F", -48.0, 5.0, Kind.BLE, null),
             Fake("Mi Smart Band 7", "E4:5F:01:AA:3C:11", -61.0, 6.0, Kind.BLE, -4),
             Fake("JBL Flip 5", "00:1A:7D:DA:71:13", -70.0, 4.0, Kind.CLASSIC, null),
             Fake("LE-Bose QC45", "AC:BF:71:22:10:4E", -66.0, 7.0, Kind.BLE, null),
-            Fake(null, "5D:12:8A:F0:07:B3", -82.0, 5.0, Kind.BLE, null),
+            Fake(null, "5D:12:8A:F0:07:B3", -82.0, 5.0, Kind.BLE, null, Vendors.forManufacturer(0x004C, byteArrayOf(0x10))),
+            Fake(null, "6A:01:22:9C:44:D0", -58.0, 4.0, Kind.BLE, null, Vendors.forService(0xFE2C)),
+            Fake(null, "C1:7E:90:12:AB:05", -79.0, 5.0, Kind.BLE, null, Vendors.forManufacturer(0x0006, byteArrayOf(0x01))),
+            Fake(null, "F0:F0:11:22:33:44", -91.0, 3.0, Kind.BLE, null),
             Fake("[TV] Samsung 7 Series", "70:2A:D5:91:8C:20", -88.0, 4.0, Kind.BLE, 8),
             Fake("Tile", "D8:3A:DD:01:5E:77", -76.0, 6.0, Kind.BLE, -12),
         )
@@ -89,13 +95,13 @@ class ScreenshotTest {
             while (t <= now) {
                 if (fk.kind != Kind.CLASSIC || (t / 250) % 12 == 0L) {
                     val rssi = (fk.base + fk.amp * sin(t / 4000.0 + i) + ((t / 250 + i * 7) % 5 - 2)).toInt()
-                    store.update(fk.addr, fk.name, rssi, fk.tx, fk.kind, t)
+                    store.update(fk.addr, fk.name, rssi, fk.tx, fk.kind, t, vendor = fk.vendor)
                 }
                 t += 250
             }
         }
         call(act, "refresh")
-        assertEquals(7, store.sortedByStrength(now).size)
+        assertEquals(10, store.sortedByStrength(now).size)
         shot(act, "1_verlauf.png")
 
         call(act, "toggleSelection", "E4:5F:01:AA:3C:11")
@@ -105,5 +111,25 @@ class ScreenshotTest {
         call(act, "setRadar", true)
         call(act, "refresh")
         shot(act, "3_radar.png")
+
+        // Filter: nur Geräte mit Namen und mindestens -80 dBm
+        // Über die echten Bedienelemente setzen
+        fun findViews(v: View, out: MutableList<View>) {
+            out.add(v)
+            if (v is android.view.ViewGroup) for (i in 0 until v.childCount) findViews(v.getChildAt(i), out)
+        }
+        val all = mutableListOf<View>().also { findViews(act.window.decorView, it) }
+        all.filterIsInstance<android.widget.CheckBox>().first { it.text == "Nur mit Namen" }.isChecked = true
+        val chip = all.filterIsInstance<android.widget.TextView>().first { it.text.startsWith("Signal") }
+        repeat(2) { chip.performClick() } // alle -> -90 -> -80
+        assertEquals(-80, store.minRssi)
+        call(act, "setRadar", false)
+        call(act, "updateMinRssiChip")
+        call(act, "refresh")
+        val visible = store.visible(SystemClock.elapsedRealtime())
+        assertTrue(visible.isNotEmpty())
+        assertTrue(visible.all { it.hasName && it.smoothedRssi >= -80 })
+        assertTrue(visible.none { it.address == "5D:12:8A:F0:07:B3" })
+        shot(act, "4_filter.png")
     }
 }

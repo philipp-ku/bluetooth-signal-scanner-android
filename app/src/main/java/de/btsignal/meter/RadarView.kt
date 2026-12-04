@@ -107,7 +107,7 @@ class RadarView(context: Context, private val store: DeviceStore) : View(context
         // Geräte
         hits.clear()
         labelRects.clear()
-        val devices = store.sortedByStrength(now).filter { !it.isStale(now) }
+        val devices = store.visible(now).filter { !it.isStale(now) }
         val selected = store.selected
         for (d in devices.asReversed()) { // stärkste zuletzt = oben
             // Goldener Winkel verteilt die Geräte gleichmäßig rundherum (Richtung ist nicht messbar)

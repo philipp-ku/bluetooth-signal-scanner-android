@@ -48,7 +48,7 @@ class RssiChartView(context: Context, private val store: DeviceStore) : View(con
         val now = SystemClock.elapsedRealtime()
         canvas.drawColor(Palette.surface)
 
-        plot.set(dp(36f), dp(30f), width - dp(10f), height - dp(20f))
+        plot.set(dp(36f), dp(50f), width - dp(10f), height - dp(20f))
         if (plot.width() <= 0 || plot.height() <= 0) return
 
         // Qualitätsbänder im Hintergrund
@@ -122,11 +122,15 @@ class RssiChartView(context: Context, private val store: DeviceStore) : View(con
 
         // Legende
         var x = plot.left
-        val y = dp(16f)
+        var y = dp(16f)
         for (d in active) {
             val label = ellipsize(d.name ?: d.address.takeLast(5), 12)
             val w = dp(14f) + legendPaint.measureText(label) + dp(10f)
-            if (x + w > width) break
+            if (x + w > width) {
+                if (y > dp(20f)) break
+                x = plot.left
+                y += dp(17f)
+            }
             dotPaint.color = d.color
             dotPaint.alpha = if (selected != null && d !== selected) 90 else 255
             canvas.drawCircle(x + dp(5f), y - dp(4f), dp(4.5f), dotPaint)

@@ -17,7 +17,7 @@ enum class Kind { BLE, CLASSIC }
 
 data class RssiSample(val time: Long, val rssi: Int)
 
-class TrackedDevice(val address: String, val color: Int) {
+class TrackedDevice(val address: String, val color: Int, val slot: Int = 0) {
     var name: String? = null
     var txPower: Int? = null
     val kinds: EnumSet<Kind> = EnumSet.noneOf(Kind::class.java)
@@ -91,7 +91,8 @@ class DeviceStore {
 
     fun update(address: String, name: String?, rssi: Int, txPower: Int?, kind: Kind, now: Long) {
         val device = devices.getOrPut(address) {
-            TrackedDevice(address, Palette.device[colorIndex++ % Palette.device.size])
+            val slot = colorIndex++
+            TrackedDevice(address, Palette.device[slot % Palette.device.size], slot)
         }
         if (!name.isNullOrBlank()) device.name = name
         if (txPower != null) device.txPower = txPower

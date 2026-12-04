@@ -5,11 +5,11 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Matrix
 import android.graphics.Paint
+import android.graphics.RectF
 import android.graphics.SweepGradient
 import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
-import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.log10
@@ -62,6 +62,7 @@ class RadarView(context: Context, private val store: DeviceStore) : View(context
 
     private data class Hit(val address: String, val x: Float, val y: Float)
     private val hits = ArrayList<Hit>()
+    private val labelRects = ArrayList<RectF>()
 
     private fun radiusFor(meters: Double, maxR: Float): Float =
         (log10(1 + meters.coerceIn(0.0, maxMeters)) / log10(1 + maxMeters)).toFloat() * maxR
@@ -95,7 +96,8 @@ class RadarView(context: Context, private val store: DeviceStore) : View(context
         for (m in rings) {
             val r = radiusFor(m, maxR)
             canvas.drawCircle(cx, cy, r, ringPaint)
-            canvas.drawText("${m.toInt()} m", cx + dp(3f), cy - r - dp(2f), ringLabel)
+            // Ringbeschriftung unten rechts, weg von den Gerätenamen
+            canvas.drawText("${m.toInt()} m", cx + r * 0.707f + dp(2f), cy + r * 0.707f + dp(10f), ringLabel)
         }
         canvas.drawCircle(cx, cy, maxR, ringPaint)
         canvas.drawLine(cx - maxR, cy, cx + maxR, cy, ringPaint)
@@ -104,10 +106,12 @@ class RadarView(context: Context, private val store: DeviceStore) : View(context
 
         // Geräte
         hits.clear()
+        labelRects.clear()
         val devices = store.sortedByStrength(now).filter { !it.isStale(now) }
         val selected = store.selected
         for (d in devices.asReversed()) { // stärkste zuletzt = oben
-            val angle = Math.toRadians((abs(d.address.hashCode()) % 360).toDouble())
+            // Goldener Winkel verteilt die Geräte gleichmäßig rundherum (Richtung ist nicht messbar)
+            val angle = Math.toRadians(d.slot * 137.508 - 90.0)
             val r = radiusFor(d.estimatedDistanceMeters(), maxR)
             val x = cx + (cos(angle) * r).toFloat()
             val y = cy + (sin(angle) * r).toFloat()
@@ -121,10 +125,20 @@ class RadarView(context: Context, private val store: DeviceStore) : View(context
             canvas.drawCircle(x, y, size, dotPaint)
             if (d.address == selected) canvas.drawCircle(x, y, size + dp(4f), haloPaint)
 
-            if (!faded && (devices.size <= 12 || d.address == selected || d.smoothedRssi > -75)) {
-                canvas.drawText(ellipsize(d.displayName, 14), x, y + size + sp(11f), namePaint)
-            }
             hits.add(Hit(d.address, x, y))
+        }
+        // Beschriftungen: stärkste/ausgewählte zuerst, überlappende weglassen
+        for (h in hits.asReversed().sortedByDescending { it.address == selected }) {
+            val d = store.get(h.address) ?: continue
+            if (selected != null && d.address != selected) continue
+            val label = ellipsize(d.displayName, 14)
+            val size = dp(4f) + signalFraction(d.smoothedRssi) * dp(7f)
+            val w = namePaint.measureText(label)
+            val top = h.y + size + dp(2f)
+            val r = RectF(h.x - w / 2 - dp(2f), top, h.x + w / 2 + dp(2f), top + sp(12f))
+            if (labelRects.any { RectF.intersects(it, r) }) continue
+            labelRects.add(r)
+            canvas.drawText(label, h.x, top + sp(10f), namePaint)
         }
 
         if (animate && isShown) postInvalidateOnAnimation()

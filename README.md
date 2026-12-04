@@ -30,3 +30,6 @@ Beim ersten Start die Berechtigungen **„Geräte in der Nähe“** und **Stando
 - Kotlin, keine externen Bibliotheken, UI komplett im Code (Custom Views mit Canvas).
 - minSdk 23 (Android 6), targetSdk 35 (Android 15).
 - Dateien: `BtScanner.kt` (Scan), `DeviceStore.kt` (Messwerte, Glättung, Entfernung), `RssiChartView.kt`, `RadarView.kt`, `DeviceRowView.kt`, `MainActivity.kt`.
+
+## Screenshot-Test
+`./gradlew testDebugUnitTest` startet die App unter Robolectric mit simulierten Messwerten und legt Screenshots in `app/build/screenshots/` ab.

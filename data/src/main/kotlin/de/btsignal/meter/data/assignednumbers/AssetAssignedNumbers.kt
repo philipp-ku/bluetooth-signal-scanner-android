@@ -5,12 +5,16 @@ import de.btsignal.meter.domain.port.AssignedNumbers
 import java.io.InputStream
 
 /**
- * Offizielle Bluetooth-SIG-Tabellen aus assets/sig/
- * (erzeugt mit `./gradlew :data:updateSigDatabase`).
- * Die Tabellen werden beim ersten Zugriff geladen; [preload] erlaubt das vorab im Hintergrund.
+ * [AssignedNumbers] backed by the official Bluetooth SIG tables in assets/sig/
+ * (generated with `./gradlew :data:updateSigDatabase`).
+ *
+ * The tables are loaded on first access; [preload] allows doing that in advance on a background thread.
+ *
+ * @param openTable opens a table file by name; replaceable for tests.
  */
 class AssetAssignedNumbers(private val openTable: (fileName: String) -> InputStream) : AssignedNumbers {
 
+    /** Reads the tables from the app's assets. */
     constructor(context: Context) : this({ fileName ->
         context.applicationContext.assets.open("$ASSET_DIRECTORY/$fileName")
     })
@@ -31,8 +35,10 @@ class AssetAssignedNumbers(private val openTable: (fileName: String) -> InputStr
         )
     }
 
+    /** Number of known company identifiers. */
     val companyCount: Int get() = tables.companies.size
 
+    /** Loads all tables now so that later lookups do not block. */
     fun preload() {
         tables
     }
@@ -53,7 +59,7 @@ class AssetAssignedNumbers(private val openTable: (fileName: String) -> InputStr
     private companion object {
         const val ASSET_DIRECTORY = "sig"
 
-        /** Obere 10 Bit = Kategorie, untere 6 Bit = Unterkategorie. */
+        /** Upper 10 bits = category, lower 6 bits = subcategory. */
         const val CATEGORY_MASK = 0xFFC0
         const val UNKNOWN_CATEGORY = 0
     }

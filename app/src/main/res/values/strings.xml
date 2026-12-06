@@ -3,7 +3,7 @@
     <string name="app_name">BT Signalmesser</string>
     <string name="screen_title">Bluetooth-Signalmesser</string>
 
-    <!-- Bedienung -->
+    <!-- Controls -->
     <string name="action_start">Start</string>
     <string name="action_stop">Stopp</string>
     <string name="mode_history">Verlauf</string>
@@ -33,7 +33,7 @@
     <string name="le_failure_internal_error">interner Fehler</string>
     <string name="le_failure_unknown">unbekannter Fehler</string>
 
-    <!-- Zusammenfassung und Details -->
+    <!-- Summary and details -->
     <string name="summary_counts">%1$d aktiv · %2$d angezeigt</string>
     <string name="summary_hidden">" · %1$d ausgefiltert"</string>
     <string name="summary_strongest">" · stärkstes: %1$s (%2$d dBm)"</string>
@@ -41,7 +41,7 @@
     <string name="detail_tx_power">" · TX %1$d dBm"</string>
     <string name="detail_manufacturer">" · Hersteller: %1$s"</string>
 
-    <!-- Geräte -->
+    <!-- Devices -->
     <string name="device_unknown">Unbekanntes Gerät</string>
     <string name="device_seen_ago">" · vor %1$ds"</string>
     <string name="transport_low_energy">BLE</string>
@@ -58,7 +58,7 @@
     <string name="quality_poor">sehr schwach</string>
     <string name="quality_gone">weg</string>
 
-    <!-- Beschreibung von Geräten ohne Namen -->
+    <!-- Descriptions of devices without a name -->
     <string name="description_category_with_company">%1$s · %2$s</string>
     <string name="description_company">Gerät von %1$s</string>
     <string name="description_unregistered_company">Hersteller 0x%1$04X</string>
@@ -92,7 +92,7 @@
     <string name="classic_toy">Spielzeug</string>
     <string name="classic_networking">Netzwerkgerät</string>
 
-    <!-- Grafiken -->
+    <!-- Charts -->
     <string name="chart_empty">Noch keine Signale – Scan starten</string>
     <string name="chart_unit">dBm</string>
     <string name="chart_now">jetzt</string>

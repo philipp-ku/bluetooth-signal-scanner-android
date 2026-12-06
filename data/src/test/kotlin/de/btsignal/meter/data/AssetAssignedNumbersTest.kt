@@ -7,10 +7,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
-/** Prüft die echten, mitgelieferten Bluetooth-SIG-Tabellen. */
+/** Checks the real Bluetooth SIG tables shipped with the app. */
 class AssetAssignedNumbersTest {
 
-    // Unit-Tests laufen im Modulordner data/
+    // Unit tests run with the module directory data/ as working directory
     private val numbers = AssetAssignedNumbers { fileName -> File("src/main/assets/sig/$fileName").inputStream() }
 
     @Test
@@ -34,6 +34,6 @@ class AssetAssignedNumbersTest {
     @Test
     fun `source file names the data date`() {
         val source = File("src/main/assets/sig/SOURCE.txt").readText()
-        assertTrue(Regex("""Stand: \d{4}-\d{2}-\d{2}""").containsMatchIn(source))
+        assertTrue(Regex("""Retrieved: \d{4}-\d{2}-\d{2}""").containsMatchIn(source))
     }
 }

@@ -5,10 +5,12 @@ import android.view.ViewGroup
 import android.widget.BaseAdapter
 import de.btsignal.meter.presentation.DeviceUiModel
 
+/** Adapter of the device list; one [DeviceRowView] per device, stable IDs derived from the address. */
 class DeviceListAdapter : BaseAdapter() {
 
     private var devices: List<DeviceUiModel> = emptyList()
 
+    /** Replaces the displayed devices. */
     fun submit(devices: List<DeviceUiModel>) {
         this.devices = devices
         notifyDataSetChanged()

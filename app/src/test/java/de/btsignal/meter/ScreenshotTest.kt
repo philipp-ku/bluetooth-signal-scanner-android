@@ -34,14 +34,15 @@ import java.util.concurrent.TimeUnit
 import kotlin.math.sin
 
 /**
- * Startet die echte App (mit echter SIG-Datenbank) unter Robolectric, speist simulierte
- * Messungen ein und speichert Screenshots nach app/build/screenshots/.
+ * Starts the real app (with the real SIG database) under Robolectric, feeds in simulated
+ * measurements and saves screenshots to app/build/screenshots/.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "w360dp-h780dp-xxhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class ScreenshotTest {
 
+    /** A device whose signal oscillates by [amplitude] around [baseRssi], plus some noise. */
     private class SimulatedDevice(
         val address: String,
         val name: String?,
@@ -78,7 +79,7 @@ class ScreenshotTest {
     @Test
     fun rendersMeasurementsAndFilters() {
         val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
-        assertTrue("Scan sollte nach dem Start laufen", activity.viewModel.isScanning)
+        assertTrue("Scanning should be running after start", activity.viewModel.isScanning)
 
         feedLastMinute((activity.application as BtSignalApplication).container.recordAdvertisement::invoke)
         activity.viewModel.publish()
@@ -94,7 +95,7 @@ class ScreenshotTest {
         activity.viewModel.onDisplayModeSelected(DisplayMode.RADAR)
         screenshot(activity, "3_radar.png")
 
-        // Filter über die echten Bedienelemente
+        // Filter via the real controls
         activity.viewModel.onDisplayModeSelected(DisplayMode.HISTORY)
         val views = allViews(activity.window.decorView)
         val namedOnly = views.filterIsInstance<CheckBox>().first { it.text == "Nur mit Namen" }
@@ -103,7 +104,7 @@ class ScreenshotTest {
         repeat(2) { chip.performClick() }
         val state = activity.viewModel.uiState.value!!
         assertEquals("Signal ≥ -80 dBm", state.filter.minimumRssiLabel)
-        assertTrue("Haken muss gesetzt bleiben", namedOnly.isChecked && state.filter.namedOnly)
+        assertTrue("Check mark must stay set", namedOnly.isChecked && state.filter.namedOnly)
         assertTrue(state.devices.isNotEmpty())
         assertTrue(state.devices.all { it.hasAdvertisedName && it.rssi >= -80 })
         screenshot(activity, "4_filter.png")

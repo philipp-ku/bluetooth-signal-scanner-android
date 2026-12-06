@@ -13,7 +13,12 @@ import de.btsignal.meter.domain.port.Clock
 import de.btsignal.meter.domain.port.ScanListener
 import de.btsignal.meter.domain.port.SignalScanner
 
-/** Kombiniert BLE-Scan und klassische Discovery des Android-Bluetooth-Adapters. */
+/**
+ * [SignalScanner] combining Bluetooth LE scanning and Bluetooth Classic discovery of the Android Bluetooth adapter.
+ *
+ * @param context any context; only its application context is kept.
+ * @param clock time base for the measurements.
+ */
 class AndroidSignalScanner(context: Context, clock: Clock) : SignalScanner {
 
     private val appContext = context.applicationContext
@@ -51,6 +56,7 @@ class AndroidSignalScanner(context: Context, clock: Clock) : SignalScanner {
         isScanning = false
     }
 
+    /** Limitations that reduce or prevent results although scanning has started. */
     private fun currentWarnings(lowEnergyActive: Boolean): Set<ScanWarning> = buildSet {
         if (!lowEnergyActive) add(ScanWarning.LOW_ENERGY_UNAVAILABLE)
         if (Build.VERSION.SDK_INT < 31 && !isLocationServiceEnabled()) add(ScanWarning.LOCATION_SERVICES_OFF)
@@ -60,6 +66,7 @@ class AndroidSignalScanner(context: Context, clock: Clock) : SignalScanner {
     private fun hasFineLocationPermission(): Boolean =
         appContext.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
 
+    /** Up to Android 11, scans deliver no results while location services are switched off. */
     private fun isLocationServiceEnabled(): Boolean {
         val locationManager = appContext.getSystemService(Context.LOCATION_SERVICE) as LocationManager
         return if (Build.VERSION.SDK_INT >= 28) {

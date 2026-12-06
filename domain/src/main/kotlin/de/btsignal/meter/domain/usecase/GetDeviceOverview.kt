@@ -6,11 +6,21 @@ import de.btsignal.meter.domain.model.DeviceSnapshot
 import de.btsignal.meter.domain.port.Clock
 import de.btsignal.meter.domain.tracking.DeviceRegistry
 
-/** Liefert den aktuellen Stand aller Geräte, gefiltert und nach Stärke sortiert. */
+/**
+ * Provides the current state of all devices, filtered and sorted by signal strength.
+ * Expired devices and measurements are removed as a side effect.
+ *
+ * @param registry the tracked devices.
+ * @param clock the time base of the measurements.
+ */
 class GetDeviceOverview(
     private val registry: DeviceRegistry,
     private val clock: Clock,
 ) {
+    /**
+     * @param filter the user's restriction of the displayed devices.
+     * @return the visible devices (active first, then strongest first) and counts.
+     */
     operator fun invoke(filter: DeviceFilter): DeviceOverview {
         val nowMs = clock.nowMs()
         registry.removeExpired(nowMs)

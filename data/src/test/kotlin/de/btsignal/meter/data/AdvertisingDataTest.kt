@@ -6,13 +6,14 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 import java.util.UUID
 
+/** Tests parsing of raw advertising data in [de.btsignal.meter.data.scanner.AdvertisingData]. */
 class AdvertisingDataTest {
 
     private fun bytes(vararg values: Int) = ByteArray(values.size) { values[it].toByte() }
 
     @Test
     fun `reads appearance among other ad structures`() {
-        // Flags (02 01 06) + Appearance 0x00C2 (03 19 C2 00) + Name "Fx" (03 09 46 78) + Auffüllung
+        // Flags (02 01 06) + Appearance 0x00C2 (03 19 C2 00) + Name "Fx" (03 09 46 78) + padding
         val raw = bytes(2, 1, 6, 3, 0x19, 0xC2, 0x00, 3, 9, 0x46, 0x78, 0, 0)
         assertEquals(0x00C2, AdvertisingData.appearance(raw))
     }

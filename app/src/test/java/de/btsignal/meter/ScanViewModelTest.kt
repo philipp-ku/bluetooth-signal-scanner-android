@@ -33,6 +33,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
+/** Tests [de.btsignal.meter.presentation.ScanViewModel] with real use cases and fake adapters. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class ScanViewModelTest {

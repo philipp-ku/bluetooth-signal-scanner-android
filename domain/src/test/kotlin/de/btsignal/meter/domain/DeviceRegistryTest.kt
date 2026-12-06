@@ -11,6 +11,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/** Tests history, retention and smoothing in [de.btsignal.meter.domain.tracking.DeviceRegistry]. */
 class DeviceRegistryTest {
 
     private val registry = DeviceRegistry(TrackingPolicy())

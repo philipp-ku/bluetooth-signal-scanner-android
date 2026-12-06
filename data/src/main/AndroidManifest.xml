@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Berechtigungen des Bluetooth-Scanners; werden in die App übernommen. -->
+<!-- Permissions of the Bluetooth scanner; merged into the app manifest. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Android 11 und älter -->
+    <!-- Android 11 and older -->
     <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
     <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
 
-    <!-- Android 12+: Scannen und Gerätenamen lesen.
-         Bewusst OHNE neverForLocation, damit auch Beacons nicht herausgefiltert werden. -->
+    <!-- Android 12+: scanning and reading device names.
+         Deliberately WITHOUT neverForLocation so that beacons are not filtered out. -->
     <uses-permission android:name="android.permission.BLUETOOTH_SCAN" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
 
-    <!-- Für Scan-Ergebnisse (bis Android 11 Pflicht, ab 12 wegen fehlendem neverForLocation) -->
+    <!-- Needed for scan results (mandatory up to Android 11, from 12 on because neverForLocation is omitted) -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 

@@ -4,6 +4,11 @@ import android.content.Context
 import de.btsignal.meter.domain.model.DeviceFilter
 import de.btsignal.meter.domain.port.FilterSettingsStore
 
+/**
+ * Stores the [DeviceFilter] in the app's private [android.content.SharedPreferences].
+ *
+ * @param context any context; only its application context is kept.
+ */
 class SharedPreferencesFilterStore(context: Context) : FilterSettingsStore {
 
     private val preferences = context.applicationContext.getSharedPreferences(FILE_NAME, Context.MODE_PRIVATE)
@@ -24,6 +29,7 @@ class SharedPreferencesFilterStore(context: Context) : FilterSettingsStore {
         const val FILE_NAME = "filter"
         const val KEY_NAMED_ONLY = "namedOnly"
         const val KEY_MINIMUM_RSSI = "minRssi"
+        /** Stored instead of `null`, since 0 dBm never occurs as a real minimum. */
         const val NO_MINIMUM = 0
     }
 }

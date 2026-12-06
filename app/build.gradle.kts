@@ -1,4 +1,4 @@
-// Darstellungsschicht und Composition Root (verdrahtet domain und data).
+// Presentation layer and composition root (wires domain and data together).
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -21,7 +21,7 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
-            // Für einfaches Sideloading mit dem Debug-Schlüssel signieren
+            // Signed with the debug key for easy sideloading
             signingConfig = signingConfigs.getByName("debug")
         }
     }
@@ -37,7 +37,7 @@ android {
         unitTests.isIncludeAndroidResources = true
         unitTests.all {
             it.systemProperty("robolectric.graphicsMode", "NATIVE")
-            // Android-Laufzeit für Robolectric über Gradle laden (statt Download zur Testzeit)
+            // Resolve the Android runtime for Robolectric through Gradle (instead of downloading it at test time)
             it.systemProperty("robolectric.offline", "true")
             it.systemProperty("robolectric.dependency.dir", robolectricRuntime.singleFile.parentFile.absolutePath)
             it.inputs.files(robolectricRuntime)

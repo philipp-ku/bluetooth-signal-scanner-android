@@ -12,6 +12,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
+/** Tests the German display texts of [de.btsignal.meter.presentation.DeviceTextFormatter]. */
 @Config(sdk = [35], qualifiers = "de")
 class DeviceTextFormatterTest {
 

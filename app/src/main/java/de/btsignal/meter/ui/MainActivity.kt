@@ -16,9 +16,13 @@ import de.btsignal.meter.presentation.ScanUiState
 import de.btsignal.meter.presentation.ScanViewModel
 import de.btsignal.meter.ui.theme.Palette
 
-/** Einstiegspunkt: kümmert sich um Plattformthemen (Berechtigungen, Bluetooth einschalten, Lebenszyklus). */
+/**
+ * Entry point of the app. Handles platform concerns (permissions, switching Bluetooth on, lifecycle)
+ * and forwards user actions from the [ScanScreen] to the [ScanViewModel].
+ */
 class MainActivity : ComponentActivity(), ScanScreen.Listener {
 
+    /** Internal instead of private so that UI tests can inspect it. */
     internal val viewModel: ScanViewModel by viewModels {
         (application as BtSignalApplication).container.scanViewModelFactory
     }
@@ -60,6 +64,7 @@ class MainActivity : ComponentActivity(), ScanScreen.Listener {
         super.onStop()
     }
 
+    /** Keeps the screen on while scanning, so that the measurement is not interrupted. */
     private fun render(state: ScanUiState) {
         screen.render(state)
         statusOpensAppSettings = state.status.opensAppSettings
@@ -74,13 +79,15 @@ class MainActivity : ComponentActivity(), ScanScreen.Listener {
         ScanEvent.REQUEST_ENABLE_BLUETOOTH -> requestBluetoothEnable()
     }
 
-    // --- Scan starten -------------------------------------------------------------------------------
+    // --- Starting scans ------------------------------------------------------------------------------
 
+    /** Requests missing permissions first; scanning starts once they are answered. */
     private fun requestScanStart() {
         val missing = BluetoothPermissions.missingRequested(this)
         if (missing.isEmpty()) viewModel.startScan() else permissionRequest.launch(missing.toTypedArray())
     }
 
+    /** Optional permissions (location) may be denied; only the required ones block scanning. */
     private fun onPermissionsAnswered() {
         if (BluetoothPermissions.hasRequired(this)) viewModel.startScan() else viewModel.onPermissionsDenied()
     }

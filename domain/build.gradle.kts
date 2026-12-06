@@ -1,6 +1,6 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
-// Reines Kotlin-Modul: Geschäftslogik ohne Abhängigkeit zu Android oder Frameworks.
+// Pure Kotlin module: business logic without any dependency on Android or other frameworks.
 plugins {
     id("org.jetbrains.kotlin.jvm")
 }

@@ -11,7 +11,12 @@ import de.btsignal.meter.domain.model.ScanProblem
 import de.btsignal.meter.domain.port.Clock
 import de.btsignal.meter.domain.port.ScanListener
 
-/** Kontinuierlicher BLE-Scan mit höchster Messrate. Berechtigungen prüft der Aufrufer. */
+/**
+ * Continuous Bluetooth LE scan at the highest measurement rate. The caller checks permissions.
+ *
+ * @param adapter the device's Bluetooth adapter.
+ * @param clock time base for the measurements.
+ */
 @SuppressLint("MissingPermission")
 internal class LowEnergyScanner(
     private val adapter: BluetoothAdapter,
@@ -19,6 +24,7 @@ internal class LowEnergyScanner(
 ) {
     private var listener: ScanListener? = null
 
+    /** `true` between a successful [start] and [stop] or a scan failure. */
     var isRunning = false
         private set
 
@@ -34,8 +40,11 @@ internal class LowEnergyScanner(
     }
 
     /**
-     * @return false, wenn das Gerät keinen BLE-Scanner bereitstellt.
-     * @throws SecurityException bei fehlender Berechtigung.
+     * Starts scanning without filters, so that every advertisement is reported.
+     *
+     * @param listener receives measurements and scan failures.
+     * @return `false` if the device provides no Bluetooth LE scanner.
+     * @throws SecurityException if a required permission is missing.
      */
     fun start(listener: ScanListener): Boolean {
         val scanner = adapter.bluetoothLeScanner ?: return false
@@ -45,6 +54,7 @@ internal class LowEnergyScanner(
         return true
     }
 
+    /** Stops scanning; safe to call when not running. */
     fun stop() {
         if (isRunning) runCatching { adapter.bluetoothLeScanner?.stopScan(callback) }
         isRunning = false
@@ -55,6 +65,7 @@ internal class LowEnergyScanner(
         listener?.onAdvertisement(ScanResultMapper.fromLowEnergy(result, clock.nowMs()))
     }
 
+    /** Reports every advertisement immediately; also receives extended advertising where supported. */
     private fun scanSettings(): ScanSettings {
         val builder = ScanSettings.Builder()
             .setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY)

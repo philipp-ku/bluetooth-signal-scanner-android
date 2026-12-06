@@ -7,6 +7,7 @@ import de.btsignal.meter.domain.usecase.GetDeviceOverview
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
+/** Tests filtering and sorting in [de.btsignal.meter.domain.usecase.GetDeviceOverview]. */
 class GetDeviceOverviewTest {
 
     private val clock = FakeClock()

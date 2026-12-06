@@ -23,14 +23,15 @@ import kotlin.math.min
 import kotlin.math.sin
 
 /**
- * Radar: jedes Gerät als Punkt, Abstand zur Mitte = geschätzte Entfernung (logarithmisch).
- * Die Richtung ist nicht messbar und dient nur der Unterscheidung.
+ * Radar: every device as a dot, distance from the center = estimated distance (logarithmic scale).
+ * The direction cannot be measured and only serves to tell devices apart.
  */
 class RadarView(context: Context) : View(context) {
 
-    /** Antippen eines Punkts (Adresse) oder ins Leere (null). */
+    /** Called with the address of a tapped dot, or `null` for a tap into empty space. */
     var onDeviceTapped: ((String?) -> Unit)? = null
 
+    /** Whether the sweep animation runs; should be `false` while invisible to save battery. */
     var isAnimating = false
         set(value) {
             field = value
@@ -69,6 +70,7 @@ class RadarView(context: Context) : View(context) {
     private val dots = ArrayList<Dot>()
     private val labelBounds = ArrayList<RectF>()
 
+    /** Shows the given devices. */
     fun render(devices: List<DeviceUiModel>) {
         this.devices = devices
         invalidate()
@@ -114,7 +116,7 @@ class RadarView(context: Context) : View(context) {
         for (meters in RING_METERS) {
             val radius = radiusFor(meters.toDouble(), maxRadius)
             canvas.drawCircle(centerX, centerY, radius, ringPaint)
-            // Beschriftung unten rechts, weg von den Gerätenamen
+            // Label at the bottom right, away from the device names
             canvas.drawText(
                 context.getString(R.string.radar_ring_meters, meters),
                 centerX + radius * DIAGONAL + dp(2f),
@@ -130,7 +132,7 @@ class RadarView(context: Context) : View(context) {
 
     private fun layoutDots(centerX: Float, centerY: Float, maxRadius: Float) {
         dots.clear()
-        // Schwächste zuerst zeichnen, damit die stärksten oben liegen
+        // Draw the weakest first so that the strongest end up on top
         for (device in devices.filter { !it.isStale }.asReversed()) {
             val angle = Math.toRadians(device.radarAngleDegrees)
             val distance = radiusFor(device.distanceMeters, maxRadius)
@@ -152,7 +154,7 @@ class RadarView(context: Context) : View(context) {
         }
     }
 
-    /** Ausgewähltes und stärkste Geräte zuerst beschriften; überlappende Namen weglassen. */
+    /** Labels the selected and strongest devices first; omits overlapping names. */
     private fun drawLabels(canvas: Canvas) {
         labelBounds.clear()
         val hasSelection = dots.any { it.device.isSelected }

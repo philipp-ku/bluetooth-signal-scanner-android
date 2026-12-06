@@ -4,7 +4,7 @@ import android.graphics.Paint
 
 private const val ELLIPSIS = "…"
 
-/** Kürzt einen Text mit "…", bis er in [maxWidth] Pixel passt. */
+/** Shortens a text with "…" until it fits into [maxWidth] pixels with this paint. */
 internal fun Paint.fitText(text: String, maxWidth: Float): String {
     if (measureText(text) <= maxWidth) return text
     var end = text.length
@@ -13,5 +13,5 @@ internal fun Paint.fitText(text: String, maxWidth: Float): String {
     return text.substring(0, end) + ELLIPSIS
 }
 
-/** Kürzt einen Text auf höchstens [maxChars] Zeichen. */
+/** Shortens a text to at most [maxChars] characters, including the "…". */
 internal fun String.ellipsize(maxChars: Int): String = if (length <= maxChars) this else take(maxChars - 1) + ELLIPSIS

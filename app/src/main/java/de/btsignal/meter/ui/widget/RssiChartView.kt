@@ -15,7 +15,7 @@ import de.btsignal.meter.ui.theme.SignalScale
 import de.btsignal.meter.ui.theme.dp
 import de.btsignal.meter.ui.theme.sp
 
-/** Liniendiagramm: RSSI-Verlauf der stärksten Geräte über das Verlaufsfenster. */
+/** Line chart: RSSI history of the strongest devices over the history window. */
 class RssiChartView(context: Context) : View(context) {
 
     private var devices: List<DeviceUiModel> = emptyList()
@@ -45,6 +45,10 @@ class RssiChartView(context: Context) : View(context) {
     private val path = Path()
     private val plot = RectF()
 
+    /**
+     * @param devices the devices, strongest first.
+     * @param windowMs time span of the x axis.
+     */
     fun render(devices: List<DeviceUiModel>, windowMs: Long) {
         this.devices = devices
         this.windowMs = windowMs
@@ -70,7 +74,7 @@ class RssiChartView(context: Context) : View(context) {
         drawLegend(canvas, lines, hasSelection)
     }
 
-    /** Die stärksten aktiven Geräte plus ein ggf. ausgewähltes. */
+    /** The strongest active devices plus the selected one, if any. */
     private fun devicesToDraw(): List<DeviceUiModel> {
         val strongest = devices.filter { !it.isStale }.take(MAX_LINES)
         val selected = devices.firstOrNull { it.isSelected }
@@ -138,7 +142,7 @@ class RssiChartView(context: Context) : View(context) {
         canvas.restore()
     }
 
-    /** Legende in bis zu zwei Zeilen über dem Diagramm. */
+    /** Legend in up to two lines above the chart. */
     private fun drawLegend(canvas: Canvas, lines: List<DeviceUiModel>, hasSelection: Boolean) {
         var x = plot.left
         var y = dp(16f)

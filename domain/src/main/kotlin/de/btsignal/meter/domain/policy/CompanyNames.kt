@@ -1,6 +1,6 @@
 package de.btsignal.meter.domain.policy
 
-/** Kürzt offizielle Firmennamen für die Anzeige um Rechtsformzusätze. */
+/** Shortens official company names for display by removing legal form suffixes. */
 object CompanyNames {
 
     private val legalSuffix = Regex(
@@ -10,7 +10,14 @@ object CompanyNames {
         RegexOption.IGNORE_CASE,
     )
 
-    /** "Samsung Electronics Co. Ltd." → "Samsung Electronics", "Apple, Inc." → "Apple". */
+    /**
+     * Removes trailing legal form suffixes, repeatedly if several are chained.
+     *
+     * Examples: `"Samsung Electronics Co. Ltd."` → `"Samsung Electronics"`, `"Apple, Inc."` → `"Apple"`.
+     *
+     * @param officialName the company name as registered with the Bluetooth SIG.
+     * @return the shortened name; the original name if nothing would remain.
+     */
     fun shorten(officialName: String): String {
         var name = officialName.trim()
         while (true) {

@@ -14,5 +14,5 @@ dependencyResolutionManagement {
 }
 rootProject.name = "BtSignalMeter"
 
-// Clean Architecture: app (Darstellung) → data (Android-Adapter) → domain (Geschäftslogik)
+// Clean Architecture: app (presentation) → data (Android adapters) → domain (business logic)
 include(":domain", ":data", ":app")

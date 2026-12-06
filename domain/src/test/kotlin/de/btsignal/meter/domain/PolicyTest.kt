@@ -8,6 +8,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/** Tests the domain policies: signal quality, distance estimation, company names and filters. */
 class PolicyTest {
 
     @Test

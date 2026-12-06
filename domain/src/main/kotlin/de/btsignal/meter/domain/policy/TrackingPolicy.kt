@@ -1,15 +1,18 @@
 package de.btsignal.meter.domain.policy
 
-/** Regeln, wie lange Messungen und Geräte aufbewahrt und wie Werte geglättet werden. */
+/**
+ * Rules for how long measurements and devices are kept and how values are smoothed.
+ *
+ * @property historyWindowMs how far back the signal history reaches.
+ * @property staleAfterMs time without a measurement after which a device counts as "no longer seen".
+ * @property forgetAfterMs time without a measurement after which a device is removed entirely.
+ * @property smoothingWindow number of latest measurements in the moving average; RSSI values are very noisy.
+ * @property maxSamplesPerDevice upper bound of stored measurements per device to limit memory usage.
+ */
 data class TrackingPolicy(
-    /** Wie weit die RSSI-Historie zurückreicht. */
     val historyWindowMs: Long = 60_000,
-    /** Ab wann ein Gerät als "nicht mehr gesehen" gilt. */
     val staleAfterMs: Long = 10_000,
-    /** Nach dieser Zeit ohne Signal wird ein Gerät vergessen. */
     val forgetAfterMs: Long = 60_000,
-    /** Anzahl der letzten Messungen im gleitenden Mittelwert (RSSI rauscht stark). */
     val smoothingWindow: Int = 5,
-    /** Obergrenze für gespeicherte Messungen je Gerät. */
     val maxSamplesPerDevice: Int = 2_000,
 )

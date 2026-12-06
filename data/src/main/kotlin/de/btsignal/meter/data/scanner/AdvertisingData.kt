@@ -2,17 +2,20 @@ package de.btsignal.meter.data.scanner
 
 import java.util.UUID
 
-/** Auswertung roher BLE-Advertising-Daten (Folge von AD-Strukturen: [Länge][Typ][Daten …]). */
+/** Parses raw BLE advertising data (a sequence of AD structures: [length][type][data …]). */
 internal object AdvertisingData {
 
     private const val AD_TYPE_APPEARANCE = 0x19
-    private const val APPEARANCE_LENGTH = 3 // Typ-Byte + 2 Datenbytes
+    private const val APPEARANCE_LENGTH = 3 // type byte + 2 data bytes
 
-    /** Bluetooth-Basis-UUID 0000xxxx-0000-1000-8000-00805F9B34FB. */
+    /** Bluetooth base UUID 0000xxxx-0000-1000-8000-00805F9B34FB. */
     private const val BASE_UUID_LEAST_SIGNIFICANT_BITS = -0x7fffff7fa064cb05L
     private const val BASE_UUID_VERSION_BITS = 0x1000L
 
-    /** Appearance-Wert (Little Endian) oder null, wenn nicht enthalten. */
+    /**
+     * @param raw the complete advertising data, or `null`.
+     * @return the GAP appearance value (little endian), or `null` if absent or truncated.
+     */
     fun appearance(raw: ByteArray?): Int? {
         raw ?: return null
         var offset = 0
@@ -27,7 +30,10 @@ internal object AdvertisingData {
         return null
     }
 
-    /** 16-Bit-Kurzform einer UUID, wenn sie auf der Bluetooth-Basis-UUID beruht. */
+    /**
+     * @param uuid a full 128-bit UUID.
+     * @return its 16-bit short form if it is derived from the Bluetooth base UUID, otherwise `null`.
+     */
     fun shortUuid(uuid: UUID): Int? {
         val isBaseUuid = uuid.leastSignificantBits == BASE_UUID_LEAST_SIGNIFICANT_BITS &&
             (uuid.mostSignificantBits and 0xFFFFFFFFL) == BASE_UUID_VERSION_BITS

@@ -13,9 +13,14 @@ import de.btsignal.meter.domain.model.DeviceAddress
 import de.btsignal.meter.domain.model.ManufacturerData
 import de.btsignal.meter.domain.model.Transport
 
-/** Übersetzt Android-Bluetooth-Objekte in Domain-Modelle. */
+/** Translates Android Bluetooth objects into domain models. */
 internal object ScanResultMapper {
 
+    /**
+     * @param result a Bluetooth LE scan result.
+     * @param timestampMs reception time on the monotonic clock.
+     * @return the measurement including the parsed advertising content.
+     */
     fun fromLowEnergy(result: ScanResult, timestampMs: Long): Advertisement {
         val record = result.scanRecord
         return Advertisement(
@@ -29,6 +34,14 @@ internal object ScanResultMapper {
         )
     }
 
+    /**
+     * @param device the discovered device.
+     * @param rssi signal strength reported with the discovery broadcast.
+     * @param name name reported with the broadcast, if any.
+     * @param deviceClass Bluetooth class of the device, if reported.
+     * @param timestampMs reception time on the monotonic clock.
+     * @return the measurement of a Bluetooth Classic device.
+     */
     fun fromClassic(
         device: BluetoothDevice,
         rssi: Int,
@@ -44,6 +57,7 @@ internal object ScanResultMapper {
         classicDeviceType = deviceClass?.let { classicTypeOf(it.majorDeviceClass) },
     )
 
+    /** Service UUIDs are taken from both the service list and the service data keys. */
     private fun payloadOf(record: ScanRecord): AdvertisingPayload {
         val uuids = record.serviceUuids.orEmpty() + record.serviceData?.keys.orEmpty()
         return AdvertisingPayload(
@@ -53,12 +67,14 @@ internal object ScanResultMapper {
         )
     }
 
+    /** Devices practically always advertise a single company; only the first one is used. */
     private fun firstManufacturerData(record: ScanRecord): ManufacturerData? {
         val all = record.manufacturerSpecificData ?: return null
         if (all.size() == 0) return null
         return ManufacturerData(all.keyAt(0), all.valueAt(0) ?: ByteArray(0))
     }
 
+    /** Prefers the transport-level value (Android 8+) over the advertised TX power level. */
     private fun txPowerOf(result: ScanResult): Int? {
         if (Build.VERSION.SDK_INT >= 26 && result.txPower != ScanResult.TX_POWER_NOT_PRESENT) return result.txPower
         return result.scanRecord?.txPowerLevel?.takeIf { it != Int.MIN_VALUE }
@@ -77,7 +93,7 @@ internal object ScanResultMapper {
         else -> null
     }
 
-    /** Ab Android 12 ohne BLUETOOTH_CONNECT nicht lesbar – dann eben ohne Namen. */
+    /** Not readable without BLUETOOTH_CONNECT on Android 12+; the device then stays unnamed. */
     @SuppressLint("MissingPermission")
     private fun BluetoothDevice.nameOrNull(): String? = try {
         name

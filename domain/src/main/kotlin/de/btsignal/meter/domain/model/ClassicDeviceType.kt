@@ -1,6 +1,9 @@
 package de.btsignal.meter.domain.model
 
-/** Hauptgeräteklasse, die klassische Bluetooth-Geräte bei der Discovery melden. */
+/**
+ * Major device class reported by Bluetooth Classic devices during discovery
+ * (see the "Class of Device" field of the Bluetooth Core Specification).
+ */
 enum class ClassicDeviceType {
     PHONE,
     COMPUTER,

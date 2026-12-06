@@ -15,7 +15,11 @@ import de.btsignal.meter.domain.usecase.SetClassicDiscovery
 import de.btsignal.meter.domain.usecase.StartScanning
 import de.btsignal.meter.domain.usecase.StopScanning
 
-/** Steuert den Scan-Bildschirm: nimmt Nutzeraktionen entgegen und veröffentlicht den [ScanUiState]. */
+/**
+ * Controls the scan screen: receives user actions and publishes the [ScanUiState].
+ *
+ * @param refreshScheduler refreshes the display periodically while the screen is visible.
+ */
 class ScanViewModel(
     private val startScanning: StartScanning,
     private val stopScanning: StopScanning,
@@ -29,19 +33,22 @@ class ScanViewModel(
 ) : ViewModel() {
 
     private val mutableUiState = MutableLiveData<ScanUiState>()
+    /** The current display state. */
     val uiState: LiveData<ScanUiState> get() = mutableUiState
 
     private val mutableEvents = MutableLiveData<OneTimeEvent<ScanEvent>>()
+    /** One-time requests to the activity. */
     val events: LiveData<OneTimeEvent<ScanEvent>> get() = mutableEvents
 
     private var screen = ScreenModel(filter = loadFilter())
     private var resumeScanWhenVisible = false
 
+    /** `true` while scanning is running. */
     val isScanning: Boolean get() = screen.isScanning
 
-    // --- Scan ---------------------------------------------------------------------------------
+    // --- Scanning ------------------------------------------------------------------------------
 
-    /** Startet den Scan. Berechtigungen hat die Activity vorher eingeholt. */
+    /** Starts scanning. The activity has requested the permissions beforehand. */
     fun startScan() {
         when (val result = startScanning(::onScanProblem)) {
             is ScanStartResult.Started -> update(isScanning = true, status = ScanStatus.Scanning(result.warnings))
@@ -49,13 +56,16 @@ class ScanViewModel(
         }
     }
 
+    /** Stops scanning; recorded devices are kept. */
     fun stopScan() {
         stopScanning()
         update(isScanning = false, status = ScanStatus.Stopped)
     }
 
+    /** The user denied the Bluetooth permissions. */
     fun onPermissionsDenied() = update(status = ScanStatus.Problem(ScanProblem.PermissionDenied))
 
+    /** The user declined to switch Bluetooth on. */
     fun onBluetoothEnableDeclined() = update(status = ScanStatus.BluetoothEnableDeclined)
 
     private fun onStartFailed(problem: ScanProblem) {
@@ -67,9 +77,9 @@ class ScanViewModel(
 
     private fun onScanProblem(problem: ScanProblem) = update(status = ScanStatus.Problem(problem))
 
-    // --- Sichtbarkeit ---------------------------------------------------------------------------
+    // --- Visibility -----------------------------------------------------------------------------
 
-    /** Aktualisiert regelmäßig und setzt einen pausierten Scan fort. */
+    /** Starts the periodic refresh and resumes a paused scan. */
     fun onScreenVisible() {
         refreshScheduler.start(REFRESH_INTERVAL_MS, ::publish)
         if (resumeScanWhenVisible) {
@@ -78,7 +88,7 @@ class ScanViewModel(
         }
     }
 
-    /** Spart Akku: Scan pausieren, solange niemand hinsieht. */
+    /** Saves battery: pauses scanning while nobody is looking. */
     fun onScreenHidden() {
         refreshScheduler.stop()
         if (screen.isScanning) {
@@ -88,24 +98,34 @@ class ScanViewModel(
         }
     }
 
-    // --- Anzeige und Filter ------------------------------------------------------------------------
+    // --- Display and filter ------------------------------------------------------------------------
 
+    /**
+     * Selects the tapped device, or deselects it if it was already selected.
+     *
+     * @param address the tapped device, or `null` for a tap outside any device.
+     */
     fun onDeviceTapped(address: String?) {
         val tapped = address?.let(::DeviceAddress)
         update(selected = if (tapped == screen.selected) null else tapped)
     }
 
+    /** Switches between history chart and radar. */
     fun onDisplayModeSelected(mode: DisplayMode) = update(displayMode = mode)
 
+    /** Switches Bluetooth Classic discovery on or off. */
     fun onClassicDiscoveryToggled(enabled: Boolean) {
         setClassicDiscovery(enabled)
         update(classicDiscoveryEnabled = enabled)
     }
 
+    /** Shows only devices with an advertised name, or all devices. */
     fun onNamedOnlyToggled(namedOnly: Boolean) = changeFilter(screen.filter.copy(namedOnly = namedOnly))
 
+    /** Advances to the next minimum signal strength step. */
     fun onMinimumRssiClicked() = changeFilter(screen.filter.withNextMinimumRssiStep())
 
+    /** Forgets all devices seen so far. */
     fun onClearClicked() {
         clearDevices()
         update(selected = null)
@@ -117,7 +137,7 @@ class ScanViewModel(
         publish()
     }
 
-    // --- Zustand ----------------------------------------------------------------------------------
+    // --- State ------------------------------------------------------------------------------------
 
     private fun update(
         isScanning: Boolean = screen.isScanning,
@@ -136,7 +156,7 @@ class ScanViewModel(
         publish()
     }
 
-    /** Holt den aktuellen Gerätestand und veröffentlicht ihn. */
+    /** Fetches the current device state and publishes it; drops a selection whose device has disappeared. */
     fun publish() {
         val overview = getDeviceOverview(screen.filter)
         val selected = screen.selected

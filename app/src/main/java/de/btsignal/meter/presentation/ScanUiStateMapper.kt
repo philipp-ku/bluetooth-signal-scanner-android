@@ -12,7 +12,16 @@ import de.btsignal.meter.domain.model.ScanWarning
 import de.btsignal.meter.domain.port.Clock
 import de.btsignal.meter.ui.theme.Palette
 
-/** Bildschirmzustand, wie ihn das ViewModel führt (noch unformatiert). */
+/**
+ * Screen state as kept by the view model (not yet formatted).
+ *
+ * @property isScanning `true` while scanning is running.
+ * @property status state of scanning.
+ * @property filter the active device filter.
+ * @property selected address of the selected device, if any.
+ * @property displayMode the selected chart.
+ * @property classicDiscoveryEnabled whether Bluetooth Classic discovery is switched on.
+ */
 data class ScreenModel(
     val isScanning: Boolean = false,
     val status: ScanStatus = ScanStatus.Idle,
@@ -22,13 +31,25 @@ data class ScreenModel(
     val classicDiscoveryEnabled: Boolean = true,
 )
 
-/** Übersetzt Domain-Ergebnisse und Bildschirmzustand in einen anzeigefertigen [ScanUiState]. */
+/**
+ * Translates domain results and screen state into a display-ready [ScanUiState].
+ *
+ * @param resources source of the localized texts.
+ * @param formatter phrases device information.
+ * @param clock time base for the ages in the history.
+ * @param historyWindowMs time span covered by the history chart.
+ */
 class ScanUiStateMapper(
     private val resources: Resources,
     private val formatter: DeviceTextFormatter,
     private val clock: Clock,
     private val historyWindowMs: Long,
 ) {
+    /**
+     * @param overview the current devices.
+     * @param screen the current screen state.
+     * @return the complete display state.
+     */
     fun map(overview: DeviceOverview, screen: ScreenModel): ScanUiState {
         val nowMs = clock.nowMs()
         val selected = screen.selected?.let(overview::find)
@@ -107,7 +128,7 @@ class ScanUiStateMapper(
         is ScanStatus.Problem -> problemText(status.problem)
     }
 
-    /** Die wichtigste Warnung zuerst; ohne Warnung der normale Scan-Status. */
+    /** Shows the most important warning; without warnings the normal scanning status. */
     private fun scanningText(warnings: Set<ScanWarning>): String = resources.getString(
         when {
             ScanWarning.LOW_ENERGY_UNAVAILABLE in warnings -> R.string.warning_low_energy_unavailable
@@ -135,8 +156,9 @@ class ScanUiStateMapper(
     }
 
     private companion object {
-        /** Goldener Winkel: verteilt aufeinanderfolgende Geräte gleichmäßig rundherum. */
+        /** Golden angle: spreads consecutive devices evenly around the circle. */
         const val GOLDEN_ANGLE_DEGREES = 137.508
+        /** The first device appears at the top. */
         const val RADAR_START_ANGLE_DEGREES = -90.0
     }
 }

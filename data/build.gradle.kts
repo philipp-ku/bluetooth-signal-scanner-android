@@ -1,7 +1,7 @@
 import java.net.URI
 import java.time.LocalDate
 
-// Android-Adapter für die Ports der Domain-Schicht (Bluetooth, Assets, SharedPreferences).
+// Android adapters for the ports of the domain layer (Bluetooth, assets, SharedPreferences).
 plugins {
     id("com.android.library")
     id("org.jetbrains.kotlin.android")
@@ -29,19 +29,21 @@ dependencies {
 }
 
 /**
- * Lädt die offiziellen "Assigned Numbers" der Bluetooth SIG
- * (https://bitbucket.org/bluetooth-SIG/public) und erzeugt daraus
- * kompakte Tabellen in src/main/assets/sig/ für die Offline-Namensauflösung.
+ * Downloads the official Bluetooth SIG "Assigned Numbers"
+ * (https://bitbucket.org/bluetooth-SIG/public) and converts them into
+ * compact tables in src/main/assets/sig/ for offline name resolution.
  *
- * Aufruf: ./gradlew :app:updateSigDatabase
+ * Usage: ./gradlew :data:updateSigDatabase
  */
 tasks.register("updateSigDatabase") {
     group = "bluetooth"
-    description = "Aktualisiert die Bluetooth-SIG-Datenbank (Hersteller, UUIDs, Gerätekategorien)"
+    description = "Updates the Bluetooth SIG database (companies, UUIDs, appearance values)"
     val outDir = layout.projectDirectory.dir("src/main/assets/sig").asFile
     doLast {
         val base = "https://bitbucket.org/bluetooth-SIG/public/raw/main/assigned_numbers"
+        /** Downloads a YAML file below [base]. */
         fun fetch(path: String): String = URI("$base/$path").toURL().readText()
+        /** Removes YAML single or double quotes; tabs are replaced because they separate TSV columns. */
         fun unquote(raw: String): String {
             val t = raw.trim()
             return when {
@@ -50,11 +52,12 @@ tasks.register("updateSigDatabase") {
                 else -> t
             }.replace('\t', ' ')
         }
+        /** Extracts flat `- key: 0x…` / `name: …` list entries. */
         fun pairs(text: String, key: String): List<Pair<Int, String>> =
             Regex("""-\s*$key:\s*0x([0-9A-Fa-f]+)\s*\r?\n\s*name:\s*(.+)""").findAll(text)
                 .map { it.groupValues[1].toInt(16) to unquote(it.groupValues[2]) }.toList()
 
-        // Gerätekategorien: 16-Bit-Wert = Kategorie (10 Bit) << 6 | Unterkategorie (6 Bit)
+        // Appearance values: 16-bit value = category (10 bits) << 6 | subcategory (6 bits)
         fun appearances(text: String): List<Pair<Int, String>> {
             val out = ArrayList<Pair<Int, String>>()
             var category = -1
@@ -79,19 +82,20 @@ tasks.register("updateSigDatabase") {
         }
 
         outDir.mkdirs()
+        /** Writes the rows sorted and deduplicated as "HEX-KEY<TAB>name" lines. */
         fun write(file: String, rows: List<Pair<Int, String>>, digits: Int) {
             val text = rows.distinctBy { it.first }.sortedBy { it.first }
                 .joinToString("\n") { "%0${digits}X\t%s".format(it.first, it.second) }
             File(outDir, file).writeText(text + "\n")
-            println("$file: ${rows.size} Einträge")
+            println("$file: ${rows.size} entries")
         }
         write("companies.tsv", pairs(fetch("company_identifiers/company_identifiers.yaml"), "value"), 4)
         write("member_uuids.tsv", pairs(fetch("uuids/member_uuids.yaml"), "uuid"), 4)
         write("service_uuids.tsv", pairs(fetch("uuids/service_uuids.yaml"), "uuid"), 4)
         write("appearance.tsv", appearances(fetch("core/appearance_values.yaml")), 4)
         File(outDir, "SOURCE.txt").writeText(
-            "Quelle: Bluetooth SIG Assigned Numbers\n$base\nStand: ${LocalDate.now()}\n" +
-                "Copyright Bluetooth SIG, Inc. Die Bluetooth-Wortmarke und -Logos gehören der Bluetooth SIG, Inc.\n"
+            "Source: Bluetooth SIG Assigned Numbers\n$base\nRetrieved: ${LocalDate.now()}\n" +
+                "Copyright Bluetooth SIG, Inc. The Bluetooth word mark and logos are owned by Bluetooth SIG, Inc.\n"
         )
     }
 }

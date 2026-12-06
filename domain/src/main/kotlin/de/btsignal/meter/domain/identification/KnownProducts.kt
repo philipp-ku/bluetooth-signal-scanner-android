@@ -4,13 +4,14 @@ import de.btsignal.meter.domain.model.AdvertisingPayload
 import de.btsignal.meter.domain.model.KnownProduct
 import de.btsignal.meter.domain.model.ManufacturerData
 
-/** Erkennt Produkte, deren Advertising mehr verrät als den Hersteller. */
+/** Recognizes products whose advertisements reveal more than just the manufacturer. */
 internal object KnownProducts {
 
     private const val COMPANY_APPLE = 0x004C
     private const val COMPANY_MICROSOFT = 0x0006
     private const val MICROSOFT_TYPE_SWIFT_PAIR = 0x03
 
+    /** Apple "Continuity" message types (first byte of Apple's manufacturer data). */
     private val appleMessageTypes = mapOf(
         0x02 to KnownProduct.IBEACON,
         0x05 to KnownProduct.APPLE_AIRDROP,
@@ -21,6 +22,7 @@ internal object KnownProducts {
         0x12 to KnownProduct.APPLE_FIND_MY,
     )
 
+    /** 16-bit service UUIDs whose meaning is more specific than the owning company. */
     private val services = mapOf(
         0xFE2C to KnownProduct.GOOGLE_FAST_PAIR,
         0xFD6F to KnownProduct.EXPOSURE_NOTIFICATION,
@@ -34,6 +36,10 @@ internal object KnownProducts {
         0x1826 to KnownProduct.FITNESS_MACHINE,
     )
 
+    /**
+     * @param payload the advertising content to examine.
+     * @return the recognized product, preferring manufacturer data over services; `null` if none matches.
+     */
     fun find(payload: AdvertisingPayload): KnownProduct? =
         payload.manufacturerData?.let(::fromManufacturerData)
             ?: payload.serviceUuids16.firstNotNullOfOrNull(services::get)

@@ -24,17 +24,38 @@ import de.btsignal.meter.ui.widget.DeviceListAdapter
 import de.btsignal.meter.ui.widget.RadarView
 import de.btsignal.meter.ui.widget.RssiChartView
 
-/** Baut die Oberfläche auf und zeigt einen [ScanUiState] an. Enthält keine Logik. */
+/**
+ * Builds the user interface in code and displays a [ScanUiState]. Contains no logic.
+ *
+ * @param context used to create the views.
+ * @param listener receives all user actions.
+ */
 class ScanScreen(private val context: Context, private val listener: Listener) {
 
+    /** User actions on the screen. */
     interface Listener {
+        /** The start/stop button was tapped. */
         fun onStartStopClicked()
+
+        /** The status line was tapped. */
         fun onStatusClicked()
+
+        /** A chart was selected. */
         fun onDisplayModeSelected(mode: DisplayMode)
+
+        /** The Bluetooth Classic switch was toggled. */
         fun onClassicDiscoveryToggled(enabled: Boolean)
+
+        /** The "named devices only" filter was toggled. */
         fun onNamedOnlyToggled(enabled: Boolean)
+
+        /** The minimum signal strength button was tapped. */
         fun onMinimumRssiClicked()
+
+        /** The clear button was tapped. */
         fun onClearClicked()
+
+        /** A device was tapped in the list or radar; `null` for a tap outside any device. */
         fun onDeviceTapped(address: String?)
     }
 
@@ -69,6 +90,7 @@ class ScanScreen(private val context: Context, private val listener: Listener) {
         setPadding(padding, context.dpInt(2f), padding, context.dpInt(2f))
     }
 
+    /** The root view to be set as the activity's content. */
     val root: View = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         setBackgroundColor(Palette.BACKGROUND)
@@ -82,6 +104,7 @@ class ScanScreen(private val context: Context, private val listener: Listener) {
         addView(deviceList(), LinearLayout.LayoutParams(MATCH, 0, LIST_WEIGHT))
     }
 
+    /** Shows the given state in all views. */
     fun render(state: ScanUiState) {
         statusText.text = state.status.text
         renderStartStop(state.isScanning)
@@ -99,11 +122,12 @@ class ScanScreen(private val context: Context, private val listener: Listener) {
         selectionText.visibility = if (state.selectionDetail == null) View.GONE else View.VISIBLE
     }
 
+    /** Runs the radar animation only while the screen is visible. */
     fun onVisibilityChanged(visible: Boolean) {
         radar.isAnimating = visible && radar.visibility == View.VISIBLE
     }
 
-    // --- Aufbau ---------------------------------------------------------------------------------
+    // --- Layout ---------------------------------------------------------------------------------
 
     private fun header() = row(top = padding, bottom = context.dpInt(4f)).apply {
         val titleBlock = LinearLayout(context).apply {
@@ -151,7 +175,7 @@ class ScanScreen(private val context: Context, private val listener: Listener) {
         setOnItemClickListener { _, _, position, _ -> listener.onDeviceTapped(listAdapter.getItem(position).address) }
     }
 
-    // --- Darstellung ------------------------------------------------------------------------------
+    // --- Rendering ---------------------------------------------------------------------------------
 
     private fun renderStartStop(isScanning: Boolean) {
         startStopButton.setText(if (isScanning) R.string.action_stop else R.string.action_start)
@@ -176,7 +200,7 @@ class ScanScreen(private val context: Context, private val listener: Listener) {
         tab.typeface = if (active) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
     }
 
-    // --- Bausteine --------------------------------------------------------------------------------
+    // --- Building blocks -----------------------------------------------------------------------------
 
     private fun row(top: Int, bottom: Int) = LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
@@ -204,7 +228,7 @@ class ScanScreen(private val context: Context, private val listener: Listener) {
         setOnCheckedChangeListener { view, checked -> if (view.isPressed || view.tag != SILENT) onToggle(checked) }
     }
 
-    /** Setzt den Haken, ohne den Listener auszulösen (Anzeige folgt nur dem Zustand). */
+    /** Sets the check mark without triggering the listener (the display only follows the state). */
     private fun CheckBox.setCheckedSilently(checked: Boolean) {
         if (isChecked == checked) return
         tag = SILENT
@@ -218,7 +242,7 @@ class ScanScreen(private val context: Context, private val listener: Listener) {
         strokeColor?.let { setStroke(context.dpInt(1f), it) }
     }
 
-    /** Edge-to-Edge (ab Android 15): Inhalt nicht unter Status- und Navigationsleiste legen. */
+    /** Edge-to-edge (Android 15+): keeps content clear of the status and navigation bars. */
     private fun View.applySystemBarInsets() {
         setOnApplyWindowInsetsListener { view, insets ->
             if (Build.VERSION.SDK_INT >= 30) {
@@ -240,6 +264,7 @@ class ScanScreen(private val context: Context, private val listener: Listener) {
         const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
         const val GRAPH_WEIGHT = 1f
         const val LIST_WEIGHT = 1.25f
+        /** View tag marking programmatic check changes. */
         const val SILENT = "silent"
     }
 }

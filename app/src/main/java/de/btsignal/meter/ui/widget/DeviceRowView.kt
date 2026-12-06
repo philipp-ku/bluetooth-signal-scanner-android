@@ -12,7 +12,7 @@ import de.btsignal.meter.ui.theme.SignalScale
 import de.btsignal.meter.ui.theme.dp
 import de.btsignal.meter.ui.theme.sp
 
-/** Eine Zeile der Geräteliste: Name, Details, Stärkebalken, dBm-Wert und Signalstufen. */
+/** One row of the device list: name, details, strength bar, dBm value and signal bars; drawn directly on the canvas. */
 class DeviceRowView(context: Context) : View(context) {
 
     private var device: DeviceUiModel? = null
@@ -41,6 +41,7 @@ class DeviceRowView(context: Context) : View(context) {
     private val barPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val card = RectF()
 
+    /** Shows the given device. */
     fun bind(device: DeviceUiModel) {
         this.device = device
         invalidate()
@@ -73,14 +74,14 @@ class DeviceRowView(context: Context) : View(context) {
             outlinePaint.color = device.color
             canvas.drawRoundRect(card, corner, corner, outlinePaint)
         }
-        // Farbstreifen = Farbe des Geräts in Diagramm und Radar
+        // Color stripe = the device's color in chart and radar
         stripePaint.color = device.color
         stripePaint.alpha = alpha
         canvas.drawRect(card.left, card.top + dp(10f), card.left + dp(4f), card.bottom - dp(10f), stripePaint)
     }
 
     private fun drawTexts(canvas: Canvas, device: DeviceUiModel, alpha: Int, left: Float, right: Float) {
-        // Echte Namen fett und hell, abgeleitete Beschreibungen normal und gedämpft
+        // Real names bold and bright, derived descriptions regular and muted
         titlePaint.isFakeBoldText = device.hasAdvertisedName
         titlePaint.color = if (device.hasAdvertisedName) Palette.TEXT else Palette.TEXT_DERIVED
         titlePaint.alpha = alpha

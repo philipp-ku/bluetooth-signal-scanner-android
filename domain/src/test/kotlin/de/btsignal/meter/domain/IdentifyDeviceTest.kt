@@ -10,6 +10,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
+/** Tests device identification in [de.btsignal.meter.domain.usecase.IdentifyDevice]. */
 class IdentifyDeviceTest {
 
     private val identify = IdentifyDevice(FakeAssignedNumbers)

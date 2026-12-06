@@ -15,8 +15,12 @@ import de.btsignal.meter.domain.port.Clock
 import de.btsignal.meter.domain.port.ScanListener
 
 /**
- * Klassische Geräteerkennung. Eine Discovery-Runde dauert etwa 12 s;
- * solange der Scan läuft, startet danach sofort die nächste.
+ * Bluetooth Classic device discovery. One discovery round takes about 12 s;
+ * while scanning is running, the next round starts immediately afterwards.
+ *
+ * @param context used to register the broadcast receiver.
+ * @param adapter the device's Bluetooth adapter.
+ * @param clock time base for the measurements.
  */
 @SuppressLint("MissingPermission")
 internal class ClassicDiscovery(
@@ -27,6 +31,7 @@ internal class ClassicDiscovery(
     private var listener: ScanListener? = null
     private var isRunning = false
 
+    /** Whether discovery rounds are run; can be changed while scanning. */
     var enabled = true
         set(value) {
             field = value
@@ -42,7 +47,10 @@ internal class ClassicDiscovery(
         }
     }
 
-    /** @throws SecurityException bei fehlender Berechtigung. */
+    /**
+     * @param listener receives the discovered devices.
+     * @throws SecurityException if a required permission is missing.
+     */
     fun start(listener: ScanListener) {
         this.listener = listener
         registerReceiver()
@@ -50,6 +58,7 @@ internal class ClassicDiscovery(
         if (enabled) adapter.startDiscovery()
     }
 
+    /** Cancels discovery and unregisters the receiver; safe to call when not running. */
     fun stop() {
         if (!isRunning) return
         isRunning = false
@@ -66,6 +75,7 @@ internal class ClassicDiscovery(
         }
     }
 
+    /** Exported, because the broadcasts are sent by the Bluetooth system service. */
     private fun registerReceiver() {
         val filter = IntentFilter().apply {
             addAction(BluetoothDevice.ACTION_FOUND)
@@ -92,6 +102,7 @@ internal class ClassicDiscovery(
         listener?.onAdvertisement(advertisement)
     }
 
+    /** Type-safe variant on Android 13+, deprecated variant on older versions. */
     private inline fun <reified T : Parcelable> Intent.parcelableExtra(key: String): T? =
         if (Build.VERSION.SDK_INT >= 33) {
             getParcelableExtra(key, T::class.java)

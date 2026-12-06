@@ -10,20 +10,35 @@ import de.btsignal.meter.domain.model.KnownProduct
 import de.btsignal.meter.domain.model.SignalQuality
 import de.btsignal.meter.domain.model.Transport
 
-/** Formuliert Geräteinformationen für die Anzeige. */
+/**
+ * Phrases device information for display, using the app's string resources.
+ *
+ * @param resources source of the localized texts.
+ */
 class DeviceTextFormatter(private val resources: Resources) {
 
+    /**
+     * @return the advertised name, else a description derived from the identity, else "unknown device".
+     */
     fun title(device: DeviceSnapshot): String =
         device.advertisedName?.takeIf { it.isNotBlank() }
             ?: device.identity.description?.let(::describe)
             ?: resources.getString(R.string.device_unknown)
 
-    /** Kurzform für die Diagrammlegende. */
+    /**
+     * Short form for the chart legend.
+     *
+     * @return the advertised name, else the first part of the description, else the end of the address.
+     */
     fun legendLabel(device: DeviceSnapshot): String =
         device.advertisedName?.takeIf { it.isNotBlank() }
             ?: device.identity.description?.let { describe(it).substringBefore(" · ") }
             ?: device.address.value.takeLast(LEGEND_ADDRESS_SUFFIX_LENGTH)
 
+    /**
+     * @param nowMs the current time, used for the "seen … s ago" hint.
+     * @return address, transport and distance, plus the age of the last measurement if it is noticeable.
+     */
     fun subtitle(device: DeviceSnapshot, nowMs: Long): String = buildString {
         append(device.address.value)
         append(SEPARATOR).append(transports(device.transports))
@@ -32,10 +47,18 @@ class DeviceTextFormatter(private val resources: Resources) {
         if (secondsAgo >= MIN_SECONDS_FOR_AGE_HINT) append(resources.getString(R.string.device_seen_ago, secondsAgo.toInt()))
     }
 
+    /**
+     * @param isStale `true` if the device is no longer seen; overrides the quality.
+     * @return the text for the signal quality.
+     */
     fun qualityLabel(quality: SignalQuality, isStale: Boolean): String = resources.getString(
         if (isStale) R.string.quality_gone else qualityText(quality),
     )
 
+    /**
+     * @param meters estimated distance.
+     * @return the distance rounded to a precision that matches the estimate's accuracy.
+     */
     fun distance(meters: Double): String = when {
         meters < 1.0 -> resources.getString(R.string.distance_below_one_meter)
         meters < 10.0 -> resources.getString(R.string.distance_meters_decimal, meters)
@@ -43,6 +66,7 @@ class DeviceTextFormatter(private val resources: Resources) {
         else -> resources.getString(R.string.distance_far)
     }
 
+    /** @return the display text for a derived device description. */
     fun describe(description: DeviceDescription): String = when (description) {
         is DeviceDescription.Product -> resources.getString(productText(description.product))
         is DeviceDescription.Category -> description.company

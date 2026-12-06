@@ -9,11 +9,18 @@ import de.btsignal.meter.domain.policy.CompanyNames
 import de.btsignal.meter.domain.port.AssignedNumbers
 
 /**
- * Bestimmt aus einer Messung, um welches Gerät es sich vermutlich handelt.
- * Reihenfolge: bekanntes Produkt → Gerätekategorie (+ Hersteller) → Hersteller → Dienst.
+ * Determines from a measurement what kind of device probably sent it.
+ *
+ * Precedence: known product → device category (with manufacturer) → manufacturer → service.
+ *
+ * @param assignedNumbers lookup of the official Bluetooth SIG numbers.
  */
 class IdentifyDevice(private val assignedNumbers: AssignedNumbers) {
 
+    /**
+     * @param advertisement the measurement to examine.
+     * @return everything that could be derived; [DeviceIdentity.description] is `null` if nothing matched.
+     */
     operator fun invoke(advertisement: Advertisement): DeviceIdentity {
         advertisement.classicDeviceType?.let { return DeviceIdentity(DeviceDescription.Classic(it), manufacturer = null) }
         val payload = advertisement.payload

@@ -7,6 +7,7 @@ import de.btsignal.meter.domain.model.Transport
 import de.btsignal.meter.domain.port.AssignedNumbers
 import de.btsignal.meter.domain.port.Clock
 
+/** Creates a measurement with sensible defaults for tests. */
 fun advertisement(
     address: String,
     rssi: Int,
@@ -16,11 +17,12 @@ fun advertisement(
     payload: AdvertisingPayload = AdvertisingPayload.EMPTY,
 ) = Advertisement(DeviceAddress(address), transport, rssi, timestampMs, advertisedName = name, payload = payload)
 
+/** Clock whose time is set manually by the test. */
 class FakeClock(var nowMs: Long = 0) : Clock {
     override fun nowMs(): Long = nowMs
 }
 
-/** Kleiner Ausschnitt der echten Bluetooth-SIG-Daten. */
+/** Small excerpt of the real Bluetooth SIG data. */
 object FakeAssignedNumbers : AssignedNumbers {
     private val companies = mapOf(0x004C to "Apple, Inc.", 0x0087 to "Garmin International, Inc.", 0x0075 to "Samsung Electronics Co. Ltd.")
     private val services = mapOf(0x180F to "Battery")

@@ -2,7 +2,7 @@ package de.btsignal.meter.ui.theme
 
 import de.btsignal.meter.domain.model.SignalQuality
 
-/** Farben der App (dunkles Thema). */
+/** Colors of the app (dark theme) as ARGB values. */
 object Palette {
     const val BACKGROUND = 0xFF0F1419.toInt()
     const val SURFACE = 0xFF1A2129.toInt()
@@ -21,9 +21,14 @@ object Palette {
         0xFF81C784.toInt(), 0xFFE57373.toInt(), 0xFF64B5F6.toInt(), 0xFFFFB74D.toInt(),
     )
 
-    /** Feste Farbe je Gerät, damit Liste, Diagramm und Radar zusammenpassen. */
+    /**
+     * Fixed color per device, so that list, chart and radar match.
+     *
+     * @param discoveryIndex the device's sequence number in order of discovery.
+     */
     fun deviceColor(discoveryIndex: Int): Int = deviceColors[discoveryIndex % deviceColors.size]
 
+    /** @return green for strong down to red for weak signals. */
     fun signalColor(quality: SignalQuality): Int = when (quality) {
         SignalQuality.EXCELLENT -> 0xFF4CAF50.toInt()
         SignalQuality.GOOD -> 0xFFCDDC39.toInt()

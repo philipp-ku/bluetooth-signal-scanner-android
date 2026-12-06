@@ -9,6 +9,7 @@ import de.btsignal.meter.domain.port.ScanListener
 import de.btsignal.meter.domain.port.SignalScanner
 import de.btsignal.meter.presentation.RefreshScheduler
 
+/** [SignalScanner] controlled by the test; measurements are injected via the captured listener. */
 class FakeScanner(var startResult: ScanStartResult = ScanStartResult.Started(emptySet())) : SignalScanner {
     private var listener: ScanListener? = null
     override var isScanning = false
@@ -25,11 +26,14 @@ class FakeScanner(var startResult: ScanStartResult = ScanStartResult.Started(emp
         listener = null
     }
 
+    /** Delivers a measurement as if it had been received. */
     fun emit(advertisement: Advertisement) = listener!!.onAdvertisement(advertisement)
 
+    /** Reports a problem as if it had occurred while scanning. */
     fun fail(problem: ScanProblem) = listener!!.onProblem(problem)
 }
 
+/** [FilterSettingsStore] keeping the filter in memory. */
 class InMemoryFilterStore(var stored: DeviceFilter = DeviceFilter()) : FilterSettingsStore {
     override fun load() = stored
     override fun save(filter: DeviceFilter) {
@@ -37,6 +41,7 @@ class InMemoryFilterStore(var stored: DeviceFilter = DeviceFilter()) : FilterSet
     }
 }
 
+/** [RefreshScheduler] that only refreshes when the test says so. */
 class ManualRefreshScheduler : RefreshScheduler {
     var running = false
     override fun start(intervalMs: Long, action: () -> Unit) {

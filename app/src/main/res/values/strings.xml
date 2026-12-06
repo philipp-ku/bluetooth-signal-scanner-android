@@ -4,7 +4,7 @@
     Translations live in values-<language>/strings.xml; strings marked translatable="false" are
     language-independent (product names, units, pure formats) and must not be translated.
 -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">BT Signal Meter</string>
     <string name="screen_title">Bluetooth Signal Meter</string>
 
@@ -39,8 +39,9 @@
     <string name="le_failure_unknown">unknown error</string>
 
     <!-- Summary and details -->
-    <string name="summary_counts">%1$d active · %2$d shown</string>
-    <string name="summary_hidden">" · %1$d filtered out"</string>
+    <!-- No plurals needed: "active/shown/filtered out" (de: "aktiv/angezeigt/ausgefiltert") do not inflect. -->
+    <string name="summary_counts" tools:ignore="PluralsCandidate">%1$d active · %2$d shown</string>
+    <string name="summary_hidden" tools:ignore="PluralsCandidate">" · %1$d filtered out"</string>
     <string name="summary_strongest">" · strongest: %1$s (%2$d dBm)"</string>
     <string name="detail_selection">▶ %1$s: now %2$d dBm · min %3$d / max %4$d dBm · %5$s</string>
     <plurals name="detail_measurements">

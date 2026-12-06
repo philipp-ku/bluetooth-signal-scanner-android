@@ -72,7 +72,7 @@ enum class DisplayMode {
  * @property quality rating of the signal strength.
  * @property qualityLabel text for [quality].
  * @property distanceMeters estimated distance.
- * @property color the device's color in all charts.
+ * @property colorSlot stable index from which the UI derives the device's color in list and charts.
  * @property radarAngleDegrees fixed direction in the radar; Bluetooth provides no real direction.
  * @property isStale `true` if the device is no longer seen.
  * @property isSelected `true` if the user selected this device.
@@ -88,7 +88,7 @@ data class DeviceUiModel(
     val quality: SignalQuality,
     val qualityLabel: String,
     val distanceMeters: Double,
-    val color: Int,
+    val colorSlot: Int,
     val radarAngleDegrees: Double,
     val isStale: Boolean,
     val isSelected: Boolean,

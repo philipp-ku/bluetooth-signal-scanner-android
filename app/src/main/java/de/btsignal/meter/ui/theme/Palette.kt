@@ -24,9 +24,9 @@ object Palette {
     /**
      * Fixed color per device, so that list, chart and radar match.
      *
-     * @param discoveryIndex the device's sequence number in order of discovery.
+     * @param slot the device's color slot (its sequence number in order of discovery).
      */
-    fun deviceColor(discoveryIndex: Int): Int = deviceColors[discoveryIndex % deviceColors.size]
+    fun deviceColor(slot: Int): Int = deviceColors[slot % deviceColors.size]
 
     /** @return green for strong down to red for weak signals. */
     fun signalColor(quality: SignalQuality): Int = when (quality) {

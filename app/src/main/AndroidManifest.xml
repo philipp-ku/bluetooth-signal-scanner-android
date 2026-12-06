@@ -1,31 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Bluetooth-Berechtigungen kommen aus dem Modul :data (Manifest-Merge). -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Android 11 und älter -->
-    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
-    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
-
-    <!-- Android 12+: Scannen und Gerätenamen lesen.
-         Bewusst OHNE neverForLocation, damit auch Beacons nicht herausgefiltert werden. -->
-    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" />
-    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
-
-    <!-- Für Scan-Ergebnisse (bis Android 11 Pflicht, ab 12 wegen fehlendem neverForLocation) -->
-    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-
-    <uses-feature android:name="android.hardware.bluetooth" android:required="true" />
-    <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
-
     <application
+        android:name=".BtSignalApplication"
         android:allowBackup="true"
         android:icon="@android:drawable/stat_sys_data_bluetooth"
-        android:label="BT Signalmesser"
+        android:label="@string/app_name"
         android:theme="@android:style/Theme.Material.NoActionBar">
         <activity
-            android:name=".MainActivity"
-            android:exported="true"
-            android:screenOrientation="unspecified">
+            android:name=".ui.MainActivity"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

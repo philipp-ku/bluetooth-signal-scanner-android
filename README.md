@@ -34,18 +34,47 @@ APK aufs Handy kopieren und öffnen („Installation aus unbekannten Quellen“ 
 Beim ersten Start die Berechtigungen **„Geräte in der Nähe“** und **Standort** erteilen. Bis Android 11 muss außerdem der Standortdienst eingeschaltet sein, sonst liefert Android keine BLE-Treffer.
 
 ## Technik
-- Kotlin, keine externen Bibliotheken, UI komplett im Code (Custom Views mit Canvas).
+- Kotlin, UI im Code (Custom Views mit Canvas), AndroidX nur für ViewModel/LiveData/ActivityResult.
 - minSdk 23 (Android 6), targetSdk 35 (Android 15).
-- Dateien: `SigDatabase.kt` (SIG-Tabellen), `Vendors.kt` (Namensauflösung), `BtScanner.kt` (Scan), `DeviceStore.kt` (Messwerte, Glättung, Entfernung), `RssiChartView.kt`, `RadarView.kt`, `DeviceRowView.kt`, `MainActivity.kt`.
+- Aufbau: siehe Abschnitt „Architektur“.
 
-## Bluetooth-SIG-Datenbank aktualisieren
-Die Tabellen liegen in `app/src/main/assets/sig/` (Hersteller, Mitglieds-UUIDs, Dienste, Gerätekategorien) und sind offline in der App enthalten. Neu laden aus dem offiziellen Repository https://bitbucket.org/bluetooth-SIG/public:
+## Architektur (Clean Architecture)
 
-```bash
-./gradlew :app:updateSigDatabase
+Drei Gradle-Module; Abhängigkeiten zeigen nur nach innen (`app → data → domain`, `app → domain`):
+
+```
+┌──────────────────────── :app ────────────────────────┐
+│ ui/            MainActivity, ScanScreen, Widgets      │  Plattform & Darstellung
+│ presentation/  ScanViewModel, ScanUiState, Formatter  │  (kennt keine Android-Bluetooth-APIs)
+│ di/            AppContainer (Composition Root)        │  verdrahtet alles
+└───────────────────────────────────────────────────────┘
+┌──────────────────────── :data ───────────────────────┐
+│ scanner/          AndroidSignalScanner (BLE+Classic)  │  implementiert Ports
+│ assignednumbers/  AssetAssignedNumbers (SIG-Tabellen) │  der Domain
+│ settings/, time/  SharedPreferences, Systemuhr        │
+└───────────────────────────────────────────────────────┘
+┌─────────────────────── :domain ──────────────────────┐
+│ model/          Advertisement, DeviceSnapshot, …      │  reines Kotlin,
+│ usecase/        StartScanning, IdentifyDevice, …      │  keine Android-Abhängigkeit
+│ port/           SignalScanner, AssignedNumbers, …     │
+│ policy/, tracking/, identification/                   │
+└───────────────────────────────────────────────────────┘
 ```
 
-Datenstand und Quelle stehen in `app/src/main/assets/sig/SOURCE.txt`. Die Daten sind © Bluetooth SIG, Inc. Für eine Veröffentlichung der App (z. B. im Play Store) vorher die Nutzungsbedingungen der Bluetooth SIG prüfen.
+- **domain**: Geschäftsregeln (Glättung, Entfernungsschätzung, Signalqualität, Filter, Geräteerkennung) und Use Cases. Außenwelt nur über Interfaces (`port/`).
+- **data**: Adapter für Android (Bluetooth-Scan, Assets, SharedPreferences). Übersetzt Android-Objekte in Domain-Modelle.
+- **app**: `ScanViewModel` ruft Use Cases auf und erzeugt einen fertig formatierten `ScanUiState`; `ScanScreen` und die Widgets zeigen ihn nur an. Alle Texte liegen in `res/values/strings.xml`.
+
+Tests je Schicht: `./gradlew test` (domain: reine JUnit-Tests mit Fakes; data: Parser und echte SIG-Tabellen; app: ViewModel, Formatierung und Screenshots unter Robolectric).
+
+## Bluetooth-SIG-Datenbank aktualisieren
+Die Tabellen liegen in `data/src/main/assets/sig/` (Hersteller, Mitglieds-UUIDs, Dienste, Gerätekategorien) und sind offline in der App enthalten. Neu laden aus dem offiziellen Repository https://bitbucket.org/bluetooth-SIG/public:
+
+```bash
+./gradlew :data:updateSigDatabase
+```
+
+Datenstand und Quelle stehen in `data/src/main/assets/sig/SOURCE.txt`. Die Daten sind © Bluetooth SIG, Inc. Für eine Veröffentlichung der App (z. B. im Play Store) vorher die Nutzungsbedingungen der Bluetooth SIG prüfen.
 
 ## Screenshot-Test
 `./gradlew testDebugUnitTest` startet die App unter Robolectric mit simulierten Messwerten und legt Screenshots in `app/build/screenshots/` ab.

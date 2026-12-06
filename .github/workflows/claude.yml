@@ -4,7 +4,7 @@
 #
 # Setup (once): install the Claude GitHub App on this repository and add the repository secret
 # CLAUDE_CODE_OAUTH_TOKEN (create it with `claude setup-token`) or ANTHROPIC_API_KEY.
-# The easiest way is running `/install-github-app` in Claude Code. See CONTRIBUTING.md.
+# Step by step: CONTRIBUTING.md ("Working with Claude").
 name: Claude
 
 on:

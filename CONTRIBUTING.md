@@ -21,12 +21,15 @@ Design decisions are documented in [docs/adr/](docs/adr/); user-visible changes 
   are available as skills: `/add-language`, `/update-sig-db`, `/release`.
 - **On GitHub**: mention `@claude` in an issue or pull request comment. Claude answers, or implements
   the request on a branch and opens a pull request. One-time setup by a repository admin:
-  1. Install the [Claude GitHub App](https://github.com/apps/claude) on this repository.
-  2. Add the repository secret `CLAUDE_CODE_OAUTH_TOKEN` (create it with `claude setup-token`;
-     uses a Claude subscription) or `ANTHROPIC_API_KEY` (API billing):
-     *Settings → Secrets and variables → Actions → New repository secret*.
+  1. Install the [Claude GitHub App](https://github.com/apps/claude) on this repository
+     (check under <https://github.com/settings/installations> whether it already is).
+  2. Add a repository secret under *Settings → Secrets and variables → Actions → New repository secret*:
+     - `CLAUDE_CODE_OAUTH_TOKEN` – uses a Claude subscription; create the token with `claude setup-token`
+       in the Claude Code CLI (`npm install -g @anthropic-ai/claude-code`), or
+     - `ANTHROPIC_API_KEY` – an API key from console.anthropic.com (usage-based billing).
 
-  Running `/install-github-app` in Claude Code does both steps interactively.
+  Alternatively, `/install-github-app` in the Claude Code **CLI** (terminal) does both steps
+  interactively; it is not available in the desktop app, on the web or in cloud sessions.
 
 ## Dependencies
 Versions are managed centrally in `gradle/libs.versions.toml`. Dependabot opens weekly update

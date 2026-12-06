@@ -14,9 +14,8 @@ data class DeviceFilter(
      * @param device the device to check.
      * @return `true` if the device passes all filter criteria.
      */
-    fun accepts(device: DeviceSnapshot): Boolean =
-        (!namedOnly || device.hasAdvertisedName) &&
-            (minimumRssi == null || device.smoothedRssi >= minimumRssi)
+    fun accepts(device: DeviceSnapshot): Boolean = (!namedOnly || device.hasAdvertisedName) &&
+        (minimumRssi == null || device.smoothedRssi >= minimumRssi)
 
     /**
      * Cycles to the next step of [MINIMUM_RSSI_STEPS]; after the last step it starts over.

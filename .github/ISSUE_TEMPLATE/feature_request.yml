@@ -1,0 +1,31 @@
+name: Feature request
+description: Suggest a new feature or an improvement.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What should be possible, and for whom? Why is it useful?
+      placeholder: As a user I want to … so that …
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Verifiable conditions that must hold when the feature is done. One per line.
+      placeholder: |
+        - The device list can be exported as CSV via a button
+        - The file contains address, name, RSSI and timestamp
+        - Works in English and German
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Screenshots, sketches, affected screens, constraints or ideas for the solution.
+  - type: markdown
+    attributes:
+      value: Mention `@claude` in the description or a comment to let Claude implement it.

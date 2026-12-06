@@ -157,6 +157,7 @@ class ScanUiStateMapper(
     private companion object {
         /** Golden angle: spreads consecutive devices evenly around the circle. */
         const val GOLDEN_ANGLE_DEGREES = 137.508
+
         /** The first device appears at the top. */
         const val RADAR_START_ANGLE_DEGREES = -90.0
     }

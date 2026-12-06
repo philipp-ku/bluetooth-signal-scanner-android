@@ -1,0 +1,24 @@
+# Shared editor settings; also the configuration of ktlint (./gradlew ktlintCheck / ktlintFormat).
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.{yml,yaml,toml,json}]
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false
+
+[*.{kt,kts}]
+ktlint_code_style = intellij_idea
+max_line_length = 140
+ij_kotlin_allow_trailing_comma = true
+ij_kotlin_allow_trailing_comma_on_call_site = true
+# Imports are ordered lexicographically with java/javax/kotlin last, as the IDE does.
+ij_kotlin_imports_layout = *, java.**, javax.**, kotlin.**, ^

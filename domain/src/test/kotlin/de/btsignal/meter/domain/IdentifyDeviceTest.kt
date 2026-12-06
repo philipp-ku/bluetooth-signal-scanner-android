@@ -17,8 +17,7 @@ class IdentifyDeviceTest {
 
     private fun identityOf(payload: AdvertisingPayload) = identify(advertisement("A", -60, 0, payload = payload))
 
-    private fun manufacturer(companyId: Int, vararg bytes: Int) =
-        ManufacturerData(companyId, ByteArray(bytes.size) { bytes[it].toByte() })
+    private fun manufacturer(companyId: Int, vararg bytes: Int) = ManufacturerData(companyId, ByteArray(bytes.size) { bytes[it].toByte() })
 
     @Test
     fun `known product wins over category`() {
@@ -48,8 +47,14 @@ class IdentifyDeviceTest {
 
     @Test
     fun `microsoft and apple message types`() {
-        assertEquals(DeviceDescription.Product(KnownProduct.MICROSOFT_SWIFT_PAIR), identityOf(AdvertisingPayload(manufacturer(0x0006, 0x03))).description)
-        assertEquals(DeviceDescription.Product(KnownProduct.APPLE_FIND_MY), identityOf(AdvertisingPayload(manufacturer(0x004C, 0x12))).description)
+        assertEquals(
+            DeviceDescription.Product(KnownProduct.MICROSOFT_SWIFT_PAIR),
+            identityOf(AdvertisingPayload(manufacturer(0x0006, 0x03))).description,
+        )
+        assertEquals(
+            DeviceDescription.Product(KnownProduct.APPLE_FIND_MY),
+            identityOf(AdvertisingPayload(manufacturer(0x004C, 0x12))).description,
+        )
         assertEquals(DeviceDescription.Company("Apple"), identityOf(AdvertisingPayload(manufacturer(0x004C, 0x77))).description)
     }
 
@@ -58,8 +63,14 @@ class IdentifyDeviceTest {
         val fastPair = identityOf(AdvertisingPayload(serviceUuids16 = listOf(0xFE2C)))
         assertEquals(DeviceDescription.Product(KnownProduct.GOOGLE_FAST_PAIR), fastPair.description)
         assertEquals("Google LLC", fastPair.manufacturer)
-        assertEquals(DeviceDescription.StandardService("Battery"), identityOf(AdvertisingPayload(serviceUuids16 = listOf(0x180F))).description)
-        assertEquals(DeviceDescription.MemberService("GN Netcom"), identityOf(AdvertisingPayload(serviceUuids16 = listOf(0xFEFF))).description)
+        assertEquals(
+            DeviceDescription.StandardService("Battery"),
+            identityOf(AdvertisingPayload(serviceUuids16 = listOf(0x180F))).description,
+        )
+        assertEquals(
+            DeviceDescription.MemberService("GN Netcom"),
+            identityOf(AdvertisingPayload(serviceUuids16 = listOf(0xFEFF))).description,
+        )
     }
 
     @Test

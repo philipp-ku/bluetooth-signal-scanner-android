@@ -42,6 +42,9 @@ class DeviceRowView(context: Context) : View(context) {
     private val barPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val card = RectF()
 
+    /** Area left of the signal block that holds title, subtitle and strength bar. */
+    private val textArea = RectF()
+
     /** Shows the given device. */
     fun bind(device: DeviceUiModel) {
         this.device = device
@@ -58,10 +61,9 @@ class DeviceRowView(context: Context) : View(context) {
         val signalColor = if (device.isStale) Palette.TEXT_MUTED else Palette.signalColor(device.quality)
 
         drawCard(canvas, device, alpha)
-        val textLeft = card.left + dp(14f)
-        val textRight = card.right - dp(RIGHT_BLOCK_WIDTH_DP)
-        drawTexts(canvas, device, alpha, textLeft, textRight)
-        drawStrengthBar(canvas, device, alpha, signalColor, textLeft, textRight)
+        textArea.set(card.left + dp(14f), card.top, card.right - dp(RIGHT_BLOCK_WIDTH_DP), card.bottom)
+        drawTexts(canvas, device, alpha)
+        drawStrengthBar(canvas, device, alpha, signalColor)
         drawSignalBlock(canvas, device, alpha, signalColor)
     }
 
@@ -81,17 +83,21 @@ class DeviceRowView(context: Context) : View(context) {
         canvas.drawRect(card.left, card.top + dp(10f), card.left + dp(4f), card.bottom - dp(10f), stripePaint)
     }
 
-    private fun drawTexts(canvas: Canvas, device: DeviceUiModel, alpha: Int, left: Float, right: Float) {
+    private fun drawTexts(canvas: Canvas, device: DeviceUiModel, alpha: Int) {
+        val left = textArea.left
+        val width = textArea.width()
         // Real names bold and bright, derived descriptions regular and muted
         titlePaint.isFakeBoldText = device.hasAdvertisedName
         titlePaint.color = if (device.hasAdvertisedName) Palette.TEXT else Palette.TEXT_DERIVED
         titlePaint.alpha = alpha
-        canvas.drawText(titlePaint.fitText(device.title, right - left), left, card.top + dp(24f), titlePaint)
+        canvas.drawText(titlePaint.fitText(device.title, width), left, card.top + dp(24f), titlePaint)
         subtitlePaint.alpha = alpha
-        canvas.drawText(subtitlePaint.fitText(device.subtitle, right - left), left, card.top + dp(42f), subtitlePaint)
+        canvas.drawText(subtitlePaint.fitText(device.subtitle, width), left, card.top + dp(42f), subtitlePaint)
     }
 
-    private fun drawStrengthBar(canvas: Canvas, device: DeviceUiModel, alpha: Int, color: Int, left: Float, right: Float) {
+    private fun drawStrengthBar(canvas: Canvas, device: DeviceUiModel, alpha: Int, color: Int) {
+        val left = textArea.left
+        val right = textArea.right
         val top = card.top + dp(52f)
         val bottom = top + dp(6f)
         val corner = dp(3f)

@@ -20,11 +20,10 @@ class StartScanning(
      * @param onProblem called for problems that occur after scanning has started.
      * @return whether scanning was started, including any limitations.
      */
-    operator fun invoke(onProblem: (ScanProblem) -> Unit): ScanStartResult =
-        scanner.start(object : ScanListener {
-            override fun onAdvertisement(advertisement: Advertisement) = recordAdvertisement(advertisement)
-            override fun onProblem(problem: ScanProblem) = onProblem(problem)
-        })
+    operator fun invoke(onProblem: (ScanProblem) -> Unit): ScanStartResult = scanner.start(object : ScanListener {
+        override fun onAdvertisement(advertisement: Advertisement) = recordAdvertisement(advertisement)
+        override fun onProblem(problem: ScanProblem) = onProblem(problem)
+    })
 }
 
 /**

@@ -44,15 +44,13 @@ class IdentifyDevice(private val assignedNumbers: AssignedNumbers) {
         }
     }
 
-    private fun describeCompany(companyId: Int): DeviceDescription =
-        assignedNumbers.companyName(companyId)
-            ?.let { DeviceDescription.Company(CompanyNames.shorten(it)) }
-            ?: DeviceDescription.UnregisteredCompany(companyId)
+    private fun describeCompany(companyId: Int): DeviceDescription = assignedNumbers.companyName(companyId)
+        ?.let { DeviceDescription.Company(CompanyNames.shorten(it)) }
+        ?: DeviceDescription.UnregisteredCompany(companyId)
 
-    private fun describeService(uuids16: List<Int>): DeviceDescription? =
-        uuids16.firstNotNullOfOrNull { uuid ->
-            assignedNumbers.serviceName(uuid)?.let(DeviceDescription::StandardService)
-                ?: assignedNumbers.memberUuidOwner(uuid)
-                    ?.let { DeviceDescription.MemberService(CompanyNames.shorten(it)) }
-        }
+    private fun describeService(uuids16: List<Int>): DeviceDescription? = uuids16.firstNotNullOfOrNull { uuid ->
+        assignedNumbers.serviceName(uuid)?.let(DeviceDescription::StandardService)
+            ?: assignedNumbers.memberUuidOwner(uuid)
+                ?.let { DeviceDescription.MemberService(CompanyNames.shorten(it)) }
+    }
 }

@@ -51,7 +51,7 @@ data class AdvertisingPayload(
 class ManufacturerData(val companyId: Int, private val bytes: ByteArray) {
 
     /** The first payload byte, which Apple and Microsoft use as message type; `null` if the payload is empty. */
-    val messageType: Int? get() = bytes.firstOrNull()?.toInt()?.and(0xFF)
+    val messageType: Int? get() = bytes.firstOrNull()?.toUByte()?.toInt()
 
     override fun equals(other: Any?): Boolean =
         other is ManufacturerData && companyId == other.companyId && bytes.contentEquals(other.bytes)

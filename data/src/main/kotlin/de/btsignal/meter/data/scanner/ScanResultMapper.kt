@@ -42,13 +42,7 @@ internal object ScanResultMapper {
      * @param timestampMs reception time on the monotonic clock.
      * @return the measurement of a Bluetooth Classic device.
      */
-    fun fromClassic(
-        device: BluetoothDevice,
-        rssi: Int,
-        name: String?,
-        deviceClass: BluetoothClass?,
-        timestampMs: Long,
-    ) = Advertisement(
+    fun fromClassic(device: BluetoothDevice, rssi: Int, name: String?, deviceClass: BluetoothClass?, timestampMs: Long) = Advertisement(
         address = DeviceAddress(device.address),
         transport = Transport.CLASSIC,
         rssi = rssi,
@@ -76,7 +70,7 @@ internal object ScanResultMapper {
 
     /** Prefers the transport-level value (Android 8+) over the advertised TX power level. */
     private fun txPowerOf(result: ScanResult): Int? {
-        if (Build.VERSION.SDK_INT >= 26 && result.txPower != ScanResult.TX_POWER_NOT_PRESENT) return result.txPower
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && result.txPower != ScanResult.TX_POWER_NOT_PRESENT) return result.txPower
         return result.scanRecord?.txPowerLevel?.takeIf { it != Int.MIN_VALUE }
     }
 

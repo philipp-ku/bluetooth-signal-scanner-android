@@ -159,8 +159,7 @@ class RadarView(context: Context) : View(context) {
         labelBounds.clear()
         val hasSelection = dots.any { it.device.isSelected }
         val ordered = dots.asReversed().sortedByDescending { it.device.isSelected }
-        for (dot in ordered) {
-            if (hasSelection && !dot.device.isSelected) continue
+        for (dot in ordered.filter { !hasSelection || it.device.isSelected }) {
             val label = dot.device.title.ellipsize(LABEL_MAX_CHARS)
             val halfWidth = namePaint.measureText(label) / 2 + dp(2f)
             val top = dot.y + dot.radius + dp(2f)

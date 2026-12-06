@@ -1,0 +1,35 @@
+# Weekly update pull requests for Gradle dependencies (gradle/libs.versions.toml) and GitHub Actions.
+# CI checks every update; related libraries are grouped to keep the number of pull requests small.
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      android-gradle-plugin-and-kotlin:
+        patterns:
+          - "com.android.*"
+          - "org.jetbrains.kotlin*"
+      androidx:
+        patterns:
+          - "androidx.*"
+      code-quality:
+        patterns:
+          - "org.jlleitschuh.gradle.ktlint*"
+          - "io.gitlab.arturbosch.detekt*"
+          - "com.lemonappdev*"
+      testing:
+        patterns:
+          - "junit*"
+          - "org.robolectric*"
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns:
+          - "*"

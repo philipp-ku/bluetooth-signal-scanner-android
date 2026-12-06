@@ -1,4 +1,4 @@
-# Builds, tests and lints every push to main and every pull request.
+# Builds, tests and checks (Android lint, ktlint, detekt) every push to main and every pull request.
 name: CI
 
 on:
@@ -37,7 +37,7 @@ jobs:
 
       # The runner image ships the Android SDK; AGP installs a missing platform automatically.
       - name: Build, test and lint
-        run: ./gradlew assembleDebug test lintDebug --continue
+        run: ./gradlew assembleDebug test lintDebug ktlintCheck detekt --continue
 
       - name: Upload debug APK
         if: success()

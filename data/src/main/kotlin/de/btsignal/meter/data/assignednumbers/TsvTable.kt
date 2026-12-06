@@ -13,10 +13,11 @@ internal object TsvTable {
         lines.mapNotNull(::parseLine).toMap()
     }
 
+    /** @return the entry, or `null` if the line has no tab or no hexadecimal key before it. */
     private fun parseLine(line: String): Pair<Int, String>? {
-        val tab = line.indexOf('\t')
-        if (tab <= 0) return null
-        val key = line.substring(0, tab).toIntOrNull(radix = 16) ?: return null
-        return key to line.substring(tab + 1)
+        val key = line.substringBefore('\t', missingDelimiterValue = "").toIntOrNull(radix = HEX_RADIX) ?: return null
+        return key to line.substringAfter('\t')
     }
+
+    private const val HEX_RADIX = 16
 }

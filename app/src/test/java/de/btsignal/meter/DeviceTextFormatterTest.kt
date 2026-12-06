@@ -25,7 +25,10 @@ class DeviceTextFormatterTest {
     @Test
     fun `describes devices without name in English`() {
         assertEquals("Apple · AirTag/Find My", formatter.describe(DeviceDescription.Product(KnownProduct.APPLE_FIND_MY)))
-        assertEquals("Smartwatch · Garmin International", formatter.describe(DeviceDescription.Category("Smartwatch", "Garmin International")))
+        assertEquals(
+            "Smartwatch · Garmin International",
+            formatter.describe(DeviceDescription.Category("Smartwatch", "Garmin International")),
+        )
         assertEquals("Laptop", formatter.describe(DeviceDescription.Category("Laptop", null)))
         assertEquals("Device by Samsung Electronics", formatter.describe(DeviceDescription.Company("Samsung Electronics")))
         assertEquals("Manufacturer 0xFFF0", formatter.describe(DeviceDescription.UnregisteredCompany(0xFFF0)))
@@ -38,7 +41,10 @@ class DeviceTextFormatterTest {
     @Config(qualifiers = "de")
     fun `describes devices without name in German`() {
         assertEquals("Apple · AirTag/Wo ist?", formatter.describe(DeviceDescription.Product(KnownProduct.APPLE_FIND_MY)))
-        assertEquals("Smartwatch · Garmin International", formatter.describe(DeviceDescription.Category("Smartwatch", "Garmin International")))
+        assertEquals(
+            "Smartwatch · Garmin International",
+            formatter.describe(DeviceDescription.Category("Smartwatch", "Garmin International")),
+        )
         assertEquals("Gerät von Samsung Electronics", formatter.describe(DeviceDescription.Company("Samsung Electronics")))
         assertEquals("Hersteller 0xFFF0", formatter.describe(DeviceDescription.UnregisteredCompany(0xFFF0)))
         assertEquals("Dienst von GN Netcom", formatter.describe(DeviceDescription.MemberService("GN Netcom")))

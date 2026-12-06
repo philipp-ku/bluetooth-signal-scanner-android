@@ -29,6 +29,7 @@ class SharedPreferencesFilterStore(context: Context) : FilterSettingsStore {
         const val FILE_NAME = "filter"
         const val KEY_NAMED_ONLY = "namedOnly"
         const val KEY_MINIMUM_RSSI = "minRssi"
+
         /** Stored instead of `null`, since 0 dBm never occurs as a real minimum. */
         const val NO_MINIMUM = 0
     }

@@ -1,0 +1,4 @@
+Quelle: Bluetooth SIG Assigned Numbers
+https://bitbucket.org/bluetooth-SIG/public/raw/main/assigned_numbers
+Stand: 2026-12-06
+Copyright Bluetooth SIG, Inc. Die Bluetooth-Wortmarke und -Logos gehören der Bluetooth SIG, Inc.

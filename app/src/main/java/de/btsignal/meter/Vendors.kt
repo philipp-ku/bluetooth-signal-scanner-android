@@ -3,47 +3,28 @@ package de.btsignal.meter
 import android.bluetooth.BluetoothClass
 import android.bluetooth.le.ScanRecord
 
+/** Ergebnis der Namensauflösung für ein Gerät ohne eigenen Namen. */
+data class Identity(
+    /** Kurze Bezeichnung für die Anzeige, z. B. "Smartwatch · Garmin". */
+    val label: String?,
+    /** Vollständiger offizieller Herstellername laut Bluetooth SIG. */
+    val manufacturer: String?,
+)
+
 /**
- * Leitet aus den Advertising-Daten ab, um welche Art Gerät es sich vermutlich handelt –
- * für Geräte, die keinen Namen senden (z. B. Smartphones, AirTags, Laptops).
+ * Leitet aus den Advertising-Daten ab, um welches Gerät es sich vermutlich handelt.
+ * Reihenfolge: bekannte Sonderfälle (Apple-Typen, Fast Pair …) → Gerätekategorie (Appearance)
+ * + Hersteller → Hersteller → Dienst – alles über die offizielle Bluetooth-SIG-Datenbank.
  */
 object Vendors {
 
-    /** Bluetooth SIG Company Identifiers (Auswahl häufiger Hersteller). */
-    private val companies = mapOf(
-        0x0001 to "Nokia",
-        0x0002 to "Intel",
-        0x0006 to "Microsoft",
-        0x000D to "Texas Instruments",
-        0x000F to "Broadcom",
-        0x001D to "Qualcomm",
-        0x004C to "Apple",
-        0x0057 to "Harman/JBL",
-        0x0059 to "Nordic Semiconductor",
-        0x0075 to "Samsung",
-        0x0087 to "Garmin",
-        0x009E to "Bose",
-        0x00C4 to "LG",
-        0x00E0 to "Google",
-        0x012D to "Sony",
-        0x0131 to "Cypress",
-        0x0157 to "Huami/Amazfit",
-        0x0171 to "Amazon",
-        0x027D to "Huawei",
-        0x02E5 to "Espressif",
-        0x038F to "Xiaomi",
-        0x0499 to "Ruuvi",
-    )
-
-    /** Bekannte 16-Bit-Service-UUIDs. */
-    private val services = mapOf(
+    /** Dienste mit klarer Bedeutung, die besser beschrieben werden als nur mit dem Firmennamen. */
+    private val knownServices = mapOf(
         0xFE2C to "Google Fast Pair",
         0xFD6F to "Corona-Warn/Exposure-Notification",
         0xFEAA to "Eddystone-Beacon",
-        0xFE9F to "Google-Gerät",
         0xFEED to "Tile-Tracker",
-        0xFD5A to "Samsung SmartTag",
-        0xFE95 to "Xiaomi-Gerät",
+        0xFD5A to "Samsung SmartThings Find",
         0x180D to "Pulsmesser",
         0x1812 to "Eingabegerät (Tastatur/Maus)",
         0x181A to "Umweltsensor",
@@ -52,13 +33,18 @@ object Vendors {
     )
 
     private const val BASE_UUID_LSB = -0x7fffff7fa064cb05L // 0x800000805F9B34FB
+    private const val AD_TYPE_APPEARANCE = 0x19
 
-    fun forService(shortUuid: Int): String? = services[shortUuid]
+    fun forService(shortUuid: Int): String? =
+        knownServices[shortUuid]
+            ?: SigDatabase.serviceName(shortUuid)
+            ?: SigDatabase.memberUuidOwner(shortUuid)?.let { "Dienst von ${SigDatabase.shortCompany(it)}" }
 
-    fun forManufacturer(companyId: Int, data: ByteArray?): String {
+    /** Sonderfälle, bei denen der Typ-Byte mehr verrät als der Firmenname. */
+    private fun special(companyId: Int, data: ByteArray?): String? {
         val type = data?.firstOrNull()?.toInt()?.and(0xFF)
-        when (companyId) {
-            0x004C -> return when (type) {
+        return when (companyId) {
+            0x004C -> when (type) {
                 0x02 -> "iBeacon"
                 0x05 -> "Apple · AirDrop"
                 0x07 -> "Apple · AirPods/Beats"
@@ -66,30 +52,75 @@ object Vendors {
                 0x0C -> "Apple · Handoff (iPhone/Mac)"
                 0x10 -> "Apple · iPhone/iPad/Mac"
                 0x12 -> "Apple · AirTag/Wo ist?"
-                else -> "Apple-Gerät"
+                else -> null
             }
-            0x0006 -> return if (type == 0x03) "Microsoft · Swift Pair" else "Microsoft · Windows-Gerät"
+            0x0006 -> if (type == 0x03) "Microsoft · Swift Pair" else "Microsoft · Windows-Gerät"
+            else -> null
         }
-        return companies[companyId]?.let { "$it-Gerät" } ?: "Hersteller 0x%04X".format(companyId)
     }
 
-    fun fromScanRecord(rec: ScanRecord?): String? {
+    fun forManufacturer(companyId: Int, data: ByteArray?): String =
+        special(companyId, data)
+            ?: SigDatabase.company(companyId)?.let { "Gerät von ${SigDatabase.shortCompany(it)}" }
+            ?: "Hersteller 0x%04X".format(companyId)
+
+    /** Liest den Appearance-Wert (AD-Typ 0x19) aus den rohen Advertising-Daten. */
+    fun parseAppearance(raw: ByteArray?): Int? {
+        raw ?: return null
+        var i = 0
+        while (i < raw.size) {
+            val len = raw[i].toInt() and 0xFF
+            // Struktur: [Länge][Typ][Daten …], Länge zählt Typ + Daten
+            if (len == 0 || i + len >= raw.size) break
+            val type = raw[i + 1].toInt() and 0xFF
+            if (type == AD_TYPE_APPEARANCE && len >= 3) {
+                return (raw[i + 2].toInt() and 0xFF) or ((raw[i + 3].toInt() and 0xFF) shl 8)
+            }
+            i += len + 1
+        }
+        return null
+    }
+
+    fun identify(
+        companyId: Int?,
+        manufacturerData: ByteArray?,
+        serviceUuids16: List<Int>,
+        appearanceValue: Int?,
+    ): Identity {
+        val companyFull = companyId?.let { SigDatabase.company(it) }
+            ?: serviceUuids16.firstNotNullOfOrNull { SigDatabase.memberUuidOwner(it) }
+        val companyShort = companyFull?.let { SigDatabase.shortCompany(it) }
+        val appearance = appearanceValue?.let { SigDatabase.appearance(it) }
+
+        val label = companyId?.let { special(it, manufacturerData) }
+            ?: serviceUuids16.firstNotNullOfOrNull { knownServices[it] }
+            ?: when {
+                appearance != null && companyShort != null -> "$appearance · $companyShort"
+                appearance != null -> appearance
+                companyId != null -> forManufacturer(companyId, manufacturerData)
+                else -> serviceUuids16.firstNotNullOfOrNull { forService(it) }
+            }
+        return Identity(label, companyFull)
+    }
+
+    fun fromScanRecord(rec: ScanRecord?): Identity? {
         rec ?: return null
-        // Spezifische Dienste zuerst (z. B. Fast Pair, Tracker, Beacons)
-        val uuids = buildList {
+        val shorts = buildList {
             rec.serviceUuids?.let { addAll(it) }
             rec.serviceData?.keys?.let { addAll(it) }
-        }
-        for (pu in uuids) {
+        }.mapNotNull { pu ->
             val u = pu.uuid
             if (u.leastSignificantBits == BASE_UUID_LSB && (u.mostSignificantBits and 0xFFFFFFFFL) == 0x1000L) {
-                val short = ((u.mostSignificantBits ushr 32) and 0xFFFF).toInt()
-                forService(short)?.let { return it }
+                ((u.mostSignificantBits ushr 32) and 0xFFFF).toInt()
+            } else {
+                null
             }
-        }
+        }.distinct()
         val msd = rec.manufacturerSpecificData
-        if (msd != null && msd.size() > 0) return forManufacturer(msd.keyAt(0), msd.valueAt(0))
-        return null
+        val cid = if (msd != null && msd.size() > 0) msd.keyAt(0) else null
+        val data = if (msd != null && msd.size() > 0) msd.valueAt(0) else null
+        val id = identify(cid, data, shorts, parseAppearance(rec.bytes))
+        return if (id.label == null && id.manufacturer == null) null else id
     }
 
     fun fromDeviceClass(major: Int): String? = when (major) {

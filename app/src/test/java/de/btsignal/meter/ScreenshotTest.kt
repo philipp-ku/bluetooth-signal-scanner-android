@@ -86,6 +86,8 @@ class ScreenshotTest {
             Fake(null, "6A:01:22:9C:44:D0", -58.0, 4.0, Kind.BLE, null, Vendors.forService(0xFE2C)),
             Fake(null, "C1:7E:90:12:AB:05", -79.0, 5.0, Kind.BLE, null, Vendors.forManufacturer(0x0006, byteArrayOf(0x01))),
             Fake(null, "F0:F0:11:22:33:44", -91.0, 3.0, Kind.BLE, null),
+            Fake(null, "D2:44:19:7A:0E:61", -64.0, 4.0, Kind.BLE, null,
+                Vendors.identify(0x0087, byteArrayOf(1), emptyList(), 0x00C2).label),
             Fake("[TV] Samsung 7 Series", "70:2A:D5:91:8C:20", -88.0, 4.0, Kind.BLE, 8),
             Fake("Tile", "D8:3A:DD:01:5E:77", -76.0, 6.0, Kind.BLE, -12),
         )
@@ -101,7 +103,9 @@ class ScreenshotTest {
             }
         }
         call(act, "refresh")
-        assertEquals(10, store.sortedByStrength(now).size)
+        assertEquals(11, store.sortedByStrength(now).size)
+        assertTrue("SIG-Datenbank sollte geladen sein", SigDatabase.isLoaded)
+        assertEquals("Apple, Inc.", SigDatabase.company(0x004C))
         shot(act, "1_verlauf.png")
 
         call(act, "toggleSelection", "E4:5F:01:AA:3C:11")

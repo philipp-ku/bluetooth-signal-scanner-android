@@ -58,6 +58,7 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        SigDatabase.init(this)
         scanner = BtScanner(this, store) { msg -> statusText.text = msg }
         loadFilters()
         @Suppress("DEPRECATION")
@@ -211,7 +212,8 @@ class MainActivity : Activity() {
             detailText.visibility = View.VISIBLE
             detailText.text = "▶ ${sel.displayName}: aktuell ${sel.smoothedRssi} dBm · min ${sel.minRssi} / max ${sel.maxRssi} dBm · " +
                 "${formatDistance(sel.estimatedDistanceMeters())} · ${sel.sampleCount} Messungen" +
-                (sel.txPower?.let { " · TX $it dBm" } ?: "")
+                (sel.txPower?.let { " · TX $it dBm" } ?: "") +
+                (sel.manufacturer?.let { " · Hersteller: $it" } ?: "")
         } else {
             detailText.visibility = View.GONE
         }

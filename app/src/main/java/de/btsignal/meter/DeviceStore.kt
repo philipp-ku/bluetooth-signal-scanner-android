@@ -21,6 +21,8 @@ class TrackedDevice(val address: String, val color: Int, val slot: Int = 0) {
     var name: String? = null
     /** Aus den Advertising-Daten abgeleitete Geräteart/Hersteller, falls kein Name gesendet wird. */
     var vendor: String? = null
+    /** Offizieller Herstellername laut Bluetooth-SIG-Datenbank. */
+    var manufacturer: String? = null
     var txPower: Int? = null
     val kinds: EnumSet<Kind> = EnumSet.noneOf(Kind::class.java)
     val samples = ArrayDeque<RssiSample>()
@@ -102,6 +104,7 @@ class DeviceStore {
     fun update(
         address: String, name: String?, rssi: Int, txPower: Int?, kind: Kind, now: Long,
         vendor: String? = null,
+        manufacturer: String? = null,
     ) {
         val device = devices.getOrPut(address) {
             val slot = colorIndex++
@@ -110,6 +113,7 @@ class DeviceStore {
         if (!name.isNullOrBlank()) device.name = name
         if (txPower != null) device.txPower = txPower
         if (vendor != null) device.vendor = vendor
+        if (manufacturer != null) device.manufacturer = manufacturer
         device.kinds.add(kind)
         device.add(now, rssi)
         totalSamples++

@@ -76,9 +76,10 @@ class BtScanner(
             r.scanRecord?.txPowerLevel?.takeIf { it != Int.MIN_VALUE }
         }
         val name = r.scanRecord?.deviceName ?: safeName(r.device)
+        val identity = Vendors.fromScanRecord(r.scanRecord)
         store.update(
             r.device.address, name, r.rssi, tx, Kind.BLE, SystemClock.elapsedRealtime(),
-            vendor = Vendors.fromScanRecord(r.scanRecord),
+            vendor = identity?.label, manufacturer = identity?.manufacturer,
         )
     }
 

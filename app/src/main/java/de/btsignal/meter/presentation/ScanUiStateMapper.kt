@@ -10,7 +10,6 @@ import de.btsignal.meter.domain.model.LowEnergyScanFailure
 import de.btsignal.meter.domain.model.ScanProblem
 import de.btsignal.meter.domain.model.ScanWarning
 import de.btsignal.meter.domain.port.Clock
-import de.btsignal.meter.ui.theme.Palette
 
 /**
  * Screen state as kept by the view model (not yet formatted).
@@ -76,7 +75,7 @@ class ScanUiStateMapper(
         quality = device.quality,
         qualityLabel = formatter.qualityLabel(device.quality, device.isStale),
         distanceMeters = device.estimatedDistanceMeters,
-        color = Palette.deviceColor(device.discoveryIndex),
+        colorSlot = device.discoveryIndex,
         radarAngleDegrees = device.discoveryIndex * GOLDEN_ANGLE_DEGREES + RADAR_START_ANGLE_DEGREES,
         isStale = device.isStale,
         isSelected = isSelected,

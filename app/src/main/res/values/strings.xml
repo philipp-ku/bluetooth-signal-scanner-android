@@ -1,101 +1,111 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    Default (English) texts. Also used as fallback for every language without its own translation.
+    Translations live in values-<language>/strings.xml; strings marked translatable="false" are
+    language-independent (product names, units, pure formats) and must not be translated.
+-->
 <resources>
-    <string name="app_name">BT Signalmesser</string>
-    <string name="screen_title">Bluetooth-Signalmesser</string>
+    <string name="app_name">BT Signal Meter</string>
+    <string name="screen_title">Bluetooth Signal Meter</string>
 
     <!-- Controls -->
     <string name="action_start">Start</string>
-    <string name="action_stop">Stopp</string>
-    <string name="mode_history">Verlauf</string>
+    <string name="action_stop">Stop</string>
+    <string name="mode_history">History</string>
     <string name="mode_radar">Radar</string>
-    <string name="option_classic">Klassisch</string>
-    <string name="filter_named_only">Nur mit Namen</string>
-    <string name="filter_minimum_rssi_all">Signal: alle</string>
+    <string name="option_classic">Classic</string>
+    <string name="filter_named_only">Named only</string>
+    <string name="filter_minimum_rssi_all">Signal: all</string>
     <string name="filter_minimum_rssi">Signal ≥ %1$d dBm</string>
-    <string name="action_clear">Leeren</string>
+    <string name="action_clear">Clear</string>
 
     <!-- Status -->
-    <string name="status_idle">Bereit</string>
-    <string name="status_scanning">Scanne …</string>
-    <string name="status_stopped">Gestoppt</string>
-    <string name="warning_low_energy_unavailable">Scanne (nur klassisch, kein BLE) …</string>
-    <string name="warning_location_services_off">Scanne … Hinweis: Standort ist aus – Android liefert dann evtl. keine BLE-Treffer</string>
-    <string name="warning_location_permission_missing">Scanne … ohne genauen Standort werden evtl. nicht alle Geräte gefunden</string>
-    <string name="problem_bluetooth_unavailable">Dieses Gerät hat kein Bluetooth</string>
-    <string name="problem_bluetooth_disabled">Bluetooth ist aus – bitte einschalten</string>
-    <string name="problem_bluetooth_enable_declined">Bluetooth bleibt aus</string>
-    <string name="problem_permission_denied">Berechtigung „Geräte in der Nähe“/Standort fehlt – Tippen öffnet die Einstellungen</string>
-    <string name="problem_classic_not_permitted">Keine Berechtigung für klassischen Scan</string>
-    <string name="problem_low_energy_failed">BLE-Scan fehlgeschlagen: %1$s</string>
-    <string name="le_failure_already_started">läuft bereits</string>
-    <string name="le_failure_too_frequent">zu viele Scan-Starts – kurz warten</string>
-    <string name="le_failure_unsupported">nicht unterstützt</string>
-    <string name="le_failure_internal_error">interner Fehler</string>
-    <string name="le_failure_unknown">unbekannter Fehler</string>
+    <string name="status_idle">Ready</string>
+    <string name="status_scanning">Scanning …</string>
+    <string name="status_stopped">Stopped</string>
+    <string name="warning_low_energy_unavailable">Scanning (Classic only, no BLE) …</string>
+    <string name="warning_location_services_off">Scanning … Note: location is off – Android may not deliver BLE results</string>
+    <string name="warning_location_permission_missing">Scanning … without precise location, some devices may not be found</string>
+    <string name="problem_bluetooth_unavailable">This device has no Bluetooth</string>
+    <string name="problem_bluetooth_disabled">Bluetooth is off – please switch it on</string>
+    <string name="problem_bluetooth_enable_declined">Bluetooth stays off</string>
+    <string name="problem_permission_denied">“Nearby devices”/location permission missing – tap to open settings</string>
+    <string name="problem_classic_not_permitted">No permission for Classic scanning</string>
+    <string name="problem_low_energy_failed">BLE scan failed: %1$s</string>
+    <string name="le_failure_already_started">already running</string>
+    <string name="le_failure_too_frequent">too many scan starts – wait a moment</string>
+    <string name="le_failure_unsupported">not supported</string>
+    <string name="le_failure_internal_error">internal error</string>
+    <string name="le_failure_unknown">unknown error</string>
 
     <!-- Summary and details -->
-    <string name="summary_counts">%1$d aktiv · %2$d angezeigt</string>
-    <string name="summary_hidden">" · %1$d ausgefiltert"</string>
-    <string name="summary_strongest">" · stärkstes: %1$s (%2$d dBm)"</string>
-    <string name="detail_selection">▶ %1$s: aktuell %2$d dBm · min %3$d / max %4$d dBm · %5$s · %6$d Messungen</string>
-    <string name="detail_tx_power">" · TX %1$d dBm"</string>
-    <string name="detail_manufacturer">" · Hersteller: %1$s"</string>
+    <string name="summary_counts">%1$d active · %2$d shown</string>
+    <string name="summary_hidden">" · %1$d filtered out"</string>
+    <string name="summary_strongest">" · strongest: %1$s (%2$d dBm)"</string>
+    <string name="detail_selection">▶ %1$s: now %2$d dBm · min %3$d / max %4$d dBm · %5$s</string>
+    <plurals name="detail_measurements">
+        <item quantity="one">" · %1$d measurement"</item>
+        <item quantity="other">" · %1$d measurements"</item>
+    </plurals>
+    <string name="detail_tx_power" translatable="false">" · TX %1$d dBm"</string>
+    <string name="detail_manufacturer">" · Manufacturer: %1$s"</string>
 
     <!-- Devices -->
-    <string name="device_unknown">Unbekanntes Gerät</string>
-    <string name="device_seen_ago">" · vor %1$ds"</string>
-    <string name="transport_low_energy">BLE</string>
-    <string name="transport_classic">Klassisch</string>
-    <string name="transport_both">BLE + Klassisch</string>
-    <string name="distance_below_one_meter">&lt; 1 m</string>
-    <string name="distance_meters_decimal">~%1$.1f m</string>
-    <string name="distance_meters">~%1$.0f m</string>
-    <string name="distance_far">&gt; 100 m</string>
-    <string name="quality_excellent">sehr gut</string>
-    <string name="quality_good">gut</string>
-    <string name="quality_fair">mittel</string>
-    <string name="quality_weak">schwach</string>
-    <string name="quality_poor">sehr schwach</string>
-    <string name="quality_gone">weg</string>
+    <string name="device_unknown">Unknown device</string>
+    <string name="device_seen_ago">" · %1$ds ago"</string>
+    <string name="device_rssi" translatable="false">%1$d dBm</string>
+    <string name="transport_low_energy" translatable="false">BLE</string>
+    <string name="transport_classic">Classic</string>
+    <string name="transport_both">BLE + Classic</string>
+    <string name="distance_below_one_meter" translatable="false">&lt; 1 m</string>
+    <string name="distance_meters_decimal" translatable="false">~%1$.1f m</string>
+    <string name="distance_meters" translatable="false">~%1$.0f m</string>
+    <string name="distance_far" translatable="false">&gt; 100 m</string>
+    <string name="quality_excellent">excellent</string>
+    <string name="quality_good">good</string>
+    <string name="quality_fair">fair</string>
+    <string name="quality_weak">weak</string>
+    <string name="quality_poor">very weak</string>
+    <string name="quality_gone">gone</string>
 
     <!-- Descriptions of devices without a name -->
-    <string name="description_category_with_company">%1$s · %2$s</string>
-    <string name="description_company">Gerät von %1$s</string>
-    <string name="description_unregistered_company">Hersteller 0x%1$04X</string>
-    <string name="description_member_service">Dienst von %1$s</string>
-    <string name="product_ibeacon">iBeacon</string>
-    <string name="product_apple_airdrop">Apple · AirDrop</string>
-    <string name="product_apple_airpods">Apple · AirPods/Beats</string>
-    <string name="product_apple_airplay">Apple · AirPlay</string>
-    <string name="product_apple_handoff">Apple · Handoff (iPhone/Mac)</string>
-    <string name="product_apple_nearby">Apple · iPhone/iPad/Mac</string>
-    <string name="product_apple_find_my">Apple · AirTag/Wo ist?</string>
-    <string name="product_microsoft_swift_pair">Microsoft · Swift Pair</string>
-    <string name="product_microsoft_windows">Microsoft · Windows-Gerät</string>
-    <string name="product_google_fast_pair">Google Fast Pair</string>
-    <string name="product_exposure_notification">Corona-Warn/Exposure-Notification</string>
-    <string name="product_eddystone_beacon">Eddystone-Beacon</string>
-    <string name="product_tile_tracker">Tile-Tracker</string>
-    <string name="product_samsung_find">Samsung SmartThings Find</string>
-    <string name="product_heart_rate_sensor">Pulsmesser</string>
-    <string name="product_input_device">Eingabegerät (Tastatur/Maus)</string>
-    <string name="product_environmental_sensor">Umweltsensor</string>
-    <string name="product_cycling_sensor">Fahrradsensor</string>
-    <string name="product_fitness_machine">Fitnessgerät</string>
-    <string name="classic_phone">Telefon</string>
+    <string name="description_category_with_company" translatable="false">%1$s · %2$s</string>
+    <string name="description_company">Device by %1$s</string>
+    <string name="description_unregistered_company">Manufacturer 0x%1$04X</string>
+    <string name="description_member_service">Service by %1$s</string>
+    <string name="product_ibeacon" translatable="false">iBeacon</string>
+    <string name="product_apple_airdrop" translatable="false">Apple · AirDrop</string>
+    <string name="product_apple_airpods" translatable="false">Apple · AirPods/Beats</string>
+    <string name="product_apple_airplay" translatable="false">Apple · AirPlay</string>
+    <string name="product_apple_handoff" translatable="false">Apple · Handoff (iPhone/Mac)</string>
+    <string name="product_apple_nearby" translatable="false">Apple · iPhone/iPad/Mac</string>
+    <string name="product_apple_find_my">Apple · AirTag/Find My</string>
+    <string name="product_microsoft_swift_pair" translatable="false">Microsoft · Swift Pair</string>
+    <string name="product_microsoft_windows">Microsoft · Windows device</string>
+    <string name="product_google_fast_pair" translatable="false">Google Fast Pair</string>
+    <string name="product_exposure_notification">Exposure Notification</string>
+    <string name="product_eddystone_beacon">Eddystone beacon</string>
+    <string name="product_tile_tracker">Tile tracker</string>
+    <string name="product_samsung_find" translatable="false">Samsung SmartThings Find</string>
+    <string name="product_heart_rate_sensor">Heart rate sensor</string>
+    <string name="product_input_device">Input device (keyboard/mouse)</string>
+    <string name="product_environmental_sensor">Environmental sensor</string>
+    <string name="product_cycling_sensor">Cycling sensor</string>
+    <string name="product_fitness_machine">Fitness machine</string>
+    <string name="classic_phone">Phone</string>
     <string name="classic_computer">Computer</string>
-    <string name="classic_audio_video">Audio-/Video-Gerät</string>
-    <string name="classic_peripheral">Eingabegerät</string>
+    <string name="classic_audio_video">Audio/video device</string>
+    <string name="classic_peripheral">Input device</string>
     <string name="classic_wearable">Wearable</string>
-    <string name="classic_imaging">Drucker/Kamera</string>
-    <string name="classic_health">Gesundheitsgerät</string>
-    <string name="classic_toy">Spielzeug</string>
-    <string name="classic_networking">Netzwerkgerät</string>
+    <string name="classic_imaging">Printer/camera</string>
+    <string name="classic_health">Health device</string>
+    <string name="classic_toy">Toy</string>
+    <string name="classic_networking">Network device</string>
 
     <!-- Charts -->
-    <string name="chart_empty">Noch keine Signale – Scan starten</string>
-    <string name="chart_unit">dBm</string>
-    <string name="chart_now">jetzt</string>
+    <string name="chart_empty">No signals yet – start scanning</string>
+    <string name="chart_unit" translatable="false">dBm</string>
+    <string name="chart_now">now</string>
     <string name="chart_seconds_ago">-%1$ds</string>
-    <string name="radar_ring_meters">%1$d m</string>
+    <string name="radar_ring_meters" translatable="false">%1$d m</string>
 </resources>

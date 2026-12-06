@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- German texts. Every translatable string of values/strings.xml must be present here. -->
+<resources>
+    <string name="app_name">BT Signalmesser</string>
+    <string name="screen_title">Bluetooth-Signalmesser</string>
+
+    <!-- Controls -->
+    <string name="action_start">Start</string>
+    <string name="action_stop">Stopp</string>
+    <string name="mode_history">Verlauf</string>
+    <string name="mode_radar">Radar</string>
+    <string name="option_classic">Klassisch</string>
+    <string name="filter_named_only">Nur mit Namen</string>
+    <string name="filter_minimum_rssi_all">Signal: alle</string>
+    <string name="filter_minimum_rssi">Signal ≥ %1$d dBm</string>
+    <string name="action_clear">Leeren</string>
+
+    <!-- Status -->
+    <string name="status_idle">Bereit</string>
+    <string name="status_scanning">Scanne …</string>
+    <string name="status_stopped">Gestoppt</string>
+    <string name="warning_low_energy_unavailable">Scanne (nur klassisch, kein BLE) …</string>
+    <string name="warning_location_services_off">Scanne … Hinweis: Standort ist aus – Android liefert dann evtl. keine BLE-Treffer</string>
+    <string name="warning_location_permission_missing">Scanne … ohne genauen Standort werden evtl. nicht alle Geräte gefunden</string>
+    <string name="problem_bluetooth_unavailable">Dieses Gerät hat kein Bluetooth</string>
+    <string name="problem_bluetooth_disabled">Bluetooth ist aus – bitte einschalten</string>
+    <string name="problem_bluetooth_enable_declined">Bluetooth bleibt aus</string>
+    <string name="problem_permission_denied">Berechtigung „Geräte in der Nähe“/Standort fehlt – Tippen öffnet die Einstellungen</string>
+    <string name="problem_classic_not_permitted">Keine Berechtigung für klassischen Scan</string>
+    <string name="problem_low_energy_failed">BLE-Scan fehlgeschlagen: %1$s</string>
+    <string name="le_failure_already_started">läuft bereits</string>
+    <string name="le_failure_too_frequent">zu viele Scan-Starts – kurz warten</string>
+    <string name="le_failure_unsupported">nicht unterstützt</string>
+    <string name="le_failure_internal_error">interner Fehler</string>
+    <string name="le_failure_unknown">unbekannter Fehler</string>
+
+    <!-- Summary and details -->
+    <string name="summary_counts">%1$d aktiv · %2$d angezeigt</string>
+    <string name="summary_hidden">" · %1$d ausgefiltert"</string>
+    <string name="summary_strongest">" · stärkstes: %1$s (%2$d dBm)"</string>
+    <string name="detail_selection">▶ %1$s: aktuell %2$d dBm · min %3$d / max %4$d dBm · %5$s</string>
+    <plurals name="detail_measurements">
+        <item quantity="one">" · %1$d Messung"</item>
+        <item quantity="other">" · %1$d Messungen"</item>
+    </plurals>
+    <string name="detail_manufacturer">" · Hersteller: %1$s"</string>
+
+    <!-- Devices -->
+    <string name="device_unknown">Unbekanntes Gerät</string>
+    <string name="device_seen_ago">" · vor %1$ds"</string>
+    <string name="transport_classic">Klassisch</string>
+    <string name="transport_both">BLE + Klassisch</string>
+    <string name="quality_excellent">sehr gut</string>
+    <string name="quality_good">gut</string>
+    <string name="quality_fair">mittel</string>
+    <string name="quality_weak">schwach</string>
+    <string name="quality_poor">sehr schwach</string>
+    <string name="quality_gone">weg</string>
+
+    <!-- Descriptions of devices without a name -->
+    <string name="description_company">Gerät von %1$s</string>
+    <string name="description_unregistered_company">Hersteller 0x%1$04X</string>
+    <string name="description_member_service">Dienst von %1$s</string>
+    <string name="product_apple_find_my">Apple · AirTag/Wo ist?</string>
+    <string name="product_microsoft_windows">Microsoft · Windows-Gerät</string>
+    <string name="product_exposure_notification">Corona-Warn/Exposure-Notification</string>
+    <string name="product_eddystone_beacon">Eddystone-Beacon</string>
+    <string name="product_tile_tracker">Tile-Tracker</string>
+    <string name="product_heart_rate_sensor">Pulsmesser</string>
+    <string name="product_input_device">Eingabegerät (Tastatur/Maus)</string>
+    <string name="product_environmental_sensor">Umweltsensor</string>
+    <string name="product_cycling_sensor">Fahrradsensor</string>
+    <string name="product_fitness_machine">Fitnessgerät</string>
+    <string name="classic_phone">Telefon</string>
+    <string name="classic_computer">Computer</string>
+    <string name="classic_audio_video">Audio-/Video-Gerät</string>
+    <string name="classic_peripheral">Eingabegerät</string>
+    <string name="classic_wearable">Wearable</string>
+    <string name="classic_imaging">Drucker/Kamera</string>
+    <string name="classic_health">Gesundheitsgerät</string>
+    <string name="classic_toy">Spielzeug</string>
+    <string name="classic_networking">Netzwerkgerät</string>
+
+    <!-- Charts -->
+    <string name="chart_empty">Noch keine Signale – Scan starten</string>
+    <string name="chart_now">jetzt</string>
+    <string name="chart_seconds_ago">-%1$ds</string>
+</resources>

@@ -5,6 +5,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
 import android.view.View
+import de.btsignal.meter.R
 import de.btsignal.meter.domain.model.SignalQuality
 import de.btsignal.meter.presentation.DeviceUiModel
 import de.btsignal.meter.ui.theme.Palette
@@ -105,7 +106,7 @@ class DeviceRowView(context: Context) : View(context) {
         val right = card.right - dp(12f)
         rssiPaint.color = color
         rssiPaint.alpha = alpha
-        canvas.drawText("${device.rssi} dBm", right, card.top + dp(27f), rssiPaint)
+        canvas.drawText(context.getString(R.string.device_rssi, device.rssi), right, card.top + dp(27f), rssiPaint)
 
         val barWidth = dp(5f)
         val gap = dp(3f)

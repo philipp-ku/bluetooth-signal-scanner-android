@@ -33,7 +33,10 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
-/** Tests [de.btsignal.meter.presentation.ScanViewModel] with real use cases and fake adapters. */
+/**
+ * Tests [de.btsignal.meter.presentation.ScanViewModel] with real use cases and fake adapters.
+ * Runs with the default (English) resources.
+ */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class ScanViewModelTest {
@@ -80,19 +83,19 @@ class ScanViewModelTest {
         viewModel.publish()
 
         assertTrue(state.isScanning)
-        assertEquals("Scanne …", state.status.text)
-        assertEquals(listOf("Box", "Unbekanntes Gerät"), state.devices.map { it.title })
-        assertEquals("2 aktiv · 2 angezeigt · stärkstes: Box (-50 dBm)", state.summary)
+        assertEquals("Scanning …", state.status.text)
+        assertEquals(listOf("Box", "Unknown device"), state.devices.map { it.title })
+        assertEquals("2 active · 2 shown · strongest: Box (-50 dBm)", state.summary)
     }
 
     @Test
     fun `warnings and problems become status texts`() {
         scanner.startResult = ScanStartResult.Started(setOf(ScanWarning.LOCATION_SERVICES_OFF))
         viewModel.startScan()
-        assertTrue(state.status.text.contains("Standort ist aus"))
+        assertTrue(state.status.text.contains("location is off"))
 
         scanner.fail(ScanProblem.ClassicDiscoveryNotPermitted)
-        assertEquals("Keine Berechtigung für klassischen Scan", state.status.text)
+        assertEquals("No permission for Classic scanning", state.status.text)
 
         viewModel.onPermissionsDenied()
         assertTrue(state.status.opensAppSettings)
@@ -134,7 +137,7 @@ class ScanViewModelTest {
         assertEquals(listOf("AA"), state.devices.map { it.address })
         assertEquals("Signal ≥ -80 dBm", state.filter.minimumRssiLabel)
         assertEquals(DeviceFilter(namedOnly = true, minimumRssi = -80), filterStore.stored)
-        assertTrue(state.summary.contains("2 ausgefiltert"))
+        assertTrue(state.summary.contains("2 filtered out"))
     }
 
     @Test
@@ -143,7 +146,8 @@ class ScanViewModelTest {
         emit("AA", -50, name = "Box")
         viewModel.onDeviceTapped("AA")
         assertTrue(state.devices.single().isSelected)
-        assertTrue(state.selectionDetail!!.startsWith("▶ Box: aktuell -50 dBm"))
+        assertTrue(state.selectionDetail!!.startsWith("▶ Box: now -50 dBm"))
+        assertTrue(state.selectionDetail!!.endsWith(" · 1 measurement"))
 
         viewModel.onDeviceTapped("AA")
         assertNull(state.selectionDetail)

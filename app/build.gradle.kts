@@ -14,8 +14,13 @@ android {
         applicationId = "de.btsignal.meter"
         minSdk = 23
         targetSdk = 35
-        versionCode = 2
-        versionName = "2.0"
+        versionCode = 3
+        versionName = "2.1"
+
+        // Supported languages: English (default, values/) and German (values-de/).
+        // Keeps the APK free of the translations bundled with libraries for other languages,
+        // so Android never shows a half-translated screen. Keep in sync with res/xml/locales_config.xml.
+        resourceConfigurations += listOf("en", "de")
     }
 
     buildTypes {

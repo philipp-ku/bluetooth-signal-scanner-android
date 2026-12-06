@@ -35,10 +35,10 @@ import kotlin.math.sin
 
 /**
  * Starts the real app (with the real SIG database) under Robolectric, feeds in simulated
- * measurements and saves screenshots to app/build/screenshots/.
+ * measurements and saves screenshots to app/build/screenshots/, once per supported language.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35], qualifiers = "w360dp-h780dp-xxhdpi")
+@Config(sdk = [35])
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class ScreenshotTest {
 
@@ -77,7 +77,18 @@ class ScreenshotTest {
     }
 
     @Test
-    fun rendersMeasurementsAndFilters() {
+    @Config(qualifiers = "en-w360dp-h780dp-xxhdpi")
+    fun rendersInEnglish() = rendersMeasurementsAndFilters(language = "en", namedOnlyLabel = "Named only")
+
+    @Test
+    @Config(qualifiers = "de-w360dp-h780dp-xxhdpi")
+    fun rendersInGerman() = rendersMeasurementsAndFilters(language = "de", namedOnlyLabel = "Nur mit Namen")
+
+    /**
+     * @param language prefix of the screenshot files.
+     * @param namedOnlyLabel expected label of the "named only" check box, proving the language is applied.
+     */
+    private fun rendersMeasurementsAndFilters(language: String, namedOnlyLabel: String) {
         val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         assertTrue("Scanning should be running after start", activity.viewModel.isScanning)
 
@@ -85,20 +96,20 @@ class ScreenshotTest {
         activity.viewModel.publish()
         val titles = activity.viewModel.uiState.value!!.devices.map { it.title }
         assertTrue(titles.containsAll(listOf("Apple · iPhone/iPad/Mac", "Google Fast Pair", "Smartwatch · Garmin International")))
-        screenshot(activity, "1_verlauf.png")
+        screenshot(activity, "${language}_1_history.png")
 
         activity.viewModel.onDeviceTapped("D2:44:19:7A:0E:61")
-        assertTrue(activity.viewModel.uiState.value!!.selectionDetail!!.contains("Hersteller: Garmin International, Inc."))
-        screenshot(activity, "2_auswahl.png")
+        assertTrue(activity.viewModel.uiState.value!!.selectionDetail!!.contains(activity.getString(R.string.detail_manufacturer, "Garmin International, Inc.")))
+        screenshot(activity, "${language}_2_selection.png")
 
         activity.viewModel.onDeviceTapped(null)
         activity.viewModel.onDisplayModeSelected(DisplayMode.RADAR)
-        screenshot(activity, "3_radar.png")
+        screenshot(activity, "${language}_3_radar.png")
 
         // Filter via the real controls
         activity.viewModel.onDisplayModeSelected(DisplayMode.HISTORY)
         val views = allViews(activity.window.decorView)
-        val namedOnly = views.filterIsInstance<CheckBox>().first { it.text == "Nur mit Namen" }
+        val namedOnly = views.filterIsInstance<CheckBox>().first { it.text == namedOnlyLabel }
         namedOnly.performClick()
         val chip = views.filterIsInstance<TextView>().first { it.text.startsWith("Signal") }
         repeat(2) { chip.performClick() }
@@ -107,7 +118,7 @@ class ScreenshotTest {
         assertTrue("Check mark must stay set", namedOnly.isChecked && state.filter.namedOnly)
         assertTrue(state.devices.isNotEmpty())
         assertTrue(state.devices.all { it.hasAdvertisedName && it.rssi >= -80 })
-        screenshot(activity, "4_filter.png")
+        screenshot(activity, "${language}_4_filter.png")
     }
 
     private fun feedLastMinute(record: (Advertisement) -> Unit) {

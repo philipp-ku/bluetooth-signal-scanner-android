@@ -100,9 +100,9 @@ class ScanUiStateMapper(
                 device.minRssi,
                 device.maxRssi,
                 formatter.distance(device.estimatedDistanceMeters),
-                device.sampleCount,
             ),
         )
+        append(resources.getQuantityString(R.plurals.detail_measurements, device.sampleCount, device.sampleCount))
         device.txPowerDbm?.let { append(resources.getString(R.string.detail_tx_power, it)) }
         device.identity.manufacturer?.let { append(resources.getString(R.string.detail_manufacturer, it)) }
     }

@@ -10,9 +10,9 @@ junit = "4.13.2"
 robolectric = "4.16"
 # Android runtime for Robolectric; must match the Robolectric version and compileSdk (see app/build.gradle.kts).
 robolectric-android-all = "15-robolectric-13954326-i7"
-konsist = "0.17.3"
-ktlint-gradle = "12.1.2"
-detekt = "1.23.7"
+konsist = "0.18.1"
+ktlint-gradle = "14.2.0"
+detekt = "1.23.8"
 
 [libraries]
 androidx-activity-ktx = { module = "androidx.activity:activity-ktx", version.ref = "androidx-activity" }

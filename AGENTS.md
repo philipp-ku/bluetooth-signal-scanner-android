@@ -68,6 +68,12 @@ di → domain, data, presentation. Fix a violation by moving code, not by weaken
   `CHANGELOG.md` (section "Unreleased").
 - **Decisions**: record architecturally significant decisions as a new ADR in `docs/adr/`.
 
+## Automated pull request review
+Non-draft pull requests are reviewed by Claude (`.github/workflows/claude-review.yml`, instructions in
+`.github/prompts/pr-review.md`, ADR 0011) against this file. The result is a summary comment plus the label
+`review: approve`, `review: minor-changes` or `review: changes-needed`: a recommendation only, a human
+approves and merges. Keep the review prompt in sync when conventions here change.
+
 ## Pitfalls
 - Robolectric runs offline: its Android runtime comes from the `robolectricRuntime` Gradle
   configuration in `app/build.gradle.kts` (version `robolectric-android-all` in the version catalog).

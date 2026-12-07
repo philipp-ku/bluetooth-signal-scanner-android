@@ -20,7 +20,8 @@ Design decisions are documented in [docs/adr/](docs/adr/); user-visible changes 
 - **Claude Code** (local or cloud) reads `CLAUDE.md` / `AGENTS.md` automatically. Recurring tasks
   are available as skills: `/add-language`, `/update-sig-db`, `/release`.
 - **On GitHub**: mention `@claude` in an issue or pull request comment. Claude answers, or implements
-  the request on a branch and opens a pull request. One-time setup by a repository admin:
+  the request on a branch and opens the pull request itself (configured in `.github/workflows/claude.yml`),
+  so CI checks it right away; merging stays with you. One-time setup by a repository admin:
   1. Install the [Claude GitHub App](https://github.com/apps/claude) on this repository
      (check under <https://github.com/settings/installations> whether it already is).
   2. Add a repository secret under *Settings → Secrets and variables → Actions → New repository secret*:

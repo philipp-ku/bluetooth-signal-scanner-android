@@ -71,7 +71,7 @@ Architecture tests (`konsist-test` module, using [Konsist](https://docs.konsist.
 
 Tests per layer: `./gradlew test` (domain: plain JUnit tests with fakes; data: parser and the real SIG tables; app: view model, formatting in both languages, translation completeness and screenshots under Robolectric).
 
-The source code is documented with KDoc. Guidance for AI coding agents is in `CLAUDE.md`; CI (GitHub Actions) builds, tests and lints every push and pull request.
+The source code is documented with KDoc. Guidance for AI coding agents is in `AGENTS.md` (read by Claude Code via `CLAUDE.md`), design decisions are recorded in `docs/adr/`. CI (GitHub Actions) builds, tests and checks every push and pull request (Android lint, ktlint, detekt). See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow and [CHANGELOG.md](CHANGELOG.md) for the version history.
 
 ## Languages
 The app follows Android's standard resource mechanism; no language is hard-coded:

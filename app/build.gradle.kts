@@ -1,7 +1,7 @@
 // Presentation layer and composition root (wires domain and data together).
 plugins {
-    id("com.android.application")
-    id("org.jetbrains.kotlin.android")
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.android)
 }
 
 val robolectricRuntime: Configuration by configurations.creating { isTransitive = false }
@@ -54,11 +54,11 @@ android {
 dependencies {
     implementation(project(":domain"))
     implementation(project(":data"))
-    implementation("androidx.activity:activity-ktx:1.9.3")
-    implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7")
-    implementation("androidx.lifecycle:lifecycle-livedata-ktx:2.8.7")
+    implementation(libs.androidx.activity.ktx)
+    implementation(libs.androidx.lifecycle.viewmodel.ktx)
+    implementation(libs.androidx.lifecycle.livedata.ktx)
 
-    testImplementation("junit:junit:4.13.2")
-    testImplementation("org.robolectric:robolectric:4.16")
-    robolectricRuntime("org.robolectric:android-all-instrumented:15-robolectric-13954326-i7")
+    testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    robolectricRuntime(libs.robolectric.android.all)
 }

@@ -1,0 +1,36 @@
+# Changelog
+
+All notable changes to this app. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+versions follow [Semantic Versioning](https://semver.org/) (`versionName` in `app/build.gradle.kts`).
+
+## [Unreleased]
+
+### Changed
+- Development tooling: version catalog, ktlint, detekt, Dependabot, agent skills, Claude GitHub
+  workflow, issue and pull request templates, architecture decision records. No change for users.
+
+## [2.1] - 2026-12-06
+
+### Added
+- English user interface; the app follows the device language automatically (English or German).
+- Per-app language setting on Android 13+.
+
+### Changed
+- Correct plural for the number of measurements ("1 measurement" / "1 Messung").
+- Decimal separator follows the language (`1.6 m` / `1,6 m`).
+
+## [2.0] - 2026-12-06
+
+### Added
+- Name resolution via the official Bluetooth SIG database: device category, manufacturer
+  and services for devices without a name.
+
+### Changed
+- Restructured according to Clean Architecture (modules `domain`, `data`, `app`).
+
+## [1.0] - 2026-12-04
+
+### Added
+- Bluetooth LE and Classic scanning with signal strength (RSSI) per device.
+- History chart, radar with estimated distance, and sorted device list.
+- Manufacturer detection for unnamed devices; filters for named devices and minimum signal strength.

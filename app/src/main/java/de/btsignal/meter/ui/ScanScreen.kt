@@ -132,10 +132,12 @@ class ScanScreen(private val context: Context, private val listener: Listener) {
     private fun header() = row(top = padding, bottom = context.dpInt(4f)).apply {
         val titleBlock = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            addView(text(sizeSp = 20f, color = Palette.TEXT).apply {
-                setText(R.string.screen_title)
-                typeface = Typeface.DEFAULT_BOLD
-            })
+            addView(
+                text(sizeSp = 20f, color = Palette.TEXT).apply {
+                    setText(R.string.screen_title)
+                    typeface = Typeface.DEFAULT_BOLD
+                },
+            )
             addView(statusText)
         }
         addView(titleBlock, LinearLayout.LayoutParams(0, WRAP, 1f))
@@ -144,9 +146,12 @@ class ScanScreen(private val context: Context, private val listener: Listener) {
 
     private fun modeBar() = row(top = context.dpInt(4f), bottom = context.dpInt(6f)).apply {
         addView(historyTab, LinearLayout.LayoutParams(context.dpInt(84f), context.dpInt(34f)))
-        addView(radarTab, LinearLayout.LayoutParams(context.dpInt(84f), context.dpInt(34f)).apply {
-            leftMargin = context.dpInt(6f)
-        })
+        addView(
+            radarTab,
+            LinearLayout.LayoutParams(context.dpInt(84f), context.dpInt(34f)).apply {
+                leftMargin = context.dpInt(6f)
+            },
+        )
         addView(spacer())
         addView(classicCheckBox)
     }
@@ -155,11 +160,13 @@ class ScanScreen(private val context: Context, private val listener: Listener) {
         addView(namedOnlyCheckBox)
         addView(minimumRssiChip, LinearLayout.LayoutParams(WRAP, WRAP).apply { leftMargin = context.dpInt(6f) })
         addView(spacer())
-        addView(text(sizeSp = 13f, color = Palette.ACCENT).apply {
-            setText(R.string.action_clear)
-            setPadding(context.dpInt(10f), context.dpInt(8f), context.dpInt(4f), context.dpInt(8f))
-            setOnClickListener { listener.onClearClicked() }
-        })
+        addView(
+            text(sizeSp = 13f, color = Palette.ACCENT).apply {
+                setText(R.string.action_clear)
+                setPadding(context.dpInt(10f), context.dpInt(8f), context.dpInt(4f), context.dpInt(8f))
+                setOnClickListener { listener.onClearClicked() }
+            },
+        )
     }
 
     private fun graphArea() = FrameLayout(context).apply {
@@ -245,14 +252,16 @@ class ScanScreen(private val context: Context, private val listener: Listener) {
     /** Edge-to-edge (Android 15+): keeps content clear of the status and navigation bars. */
     private fun View.applySystemBarInsets() {
         setOnApplyWindowInsetsListener { view, insets ->
-            if (Build.VERSION.SDK_INT >= 30) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
                 view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
             } else {
                 @Suppress("DEPRECATION")
                 view.setPadding(
-                    insets.systemWindowInsetLeft, insets.systemWindowInsetTop,
-                    insets.systemWindowInsetRight, insets.systemWindowInsetBottom,
+                    insets.systemWindowInsetLeft,
+                    insets.systemWindowInsetTop,
+                    insets.systemWindowInsetRight,
+                    insets.systemWindowInsetBottom,
                 )
             }
             insets
@@ -264,6 +273,7 @@ class ScanScreen(private val context: Context, private val listener: Listener) {
         const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
         const val GRAPH_WEIGHT = 1f
         const val LIST_WEIGHT = 1.25f
+
         /** View tag marking programmatic check changes. */
         const val SILENT = "silent"
     }

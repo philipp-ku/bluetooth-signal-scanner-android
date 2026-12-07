@@ -81,7 +81,7 @@ internal class ClassicDiscovery(
             addAction(BluetoothDevice.ACTION_FOUND)
             addAction(BluetoothAdapter.ACTION_DISCOVERY_FINISHED)
         }
-        if (Build.VERSION.SDK_INT >= 33) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             context.registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED)
         } else {
             context.registerReceiver(receiver, filter)
@@ -104,7 +104,7 @@ internal class ClassicDiscovery(
 
     /** Type-safe variant on Android 13+, deprecated variant on older versions. */
     private inline fun <reified T : Parcelable> Intent.parcelableExtra(key: String): T? =
-        if (Build.VERSION.SDK_INT >= 33) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             getParcelableExtra(key, T::class.java)
         } else {
             @Suppress("DEPRECATION")

@@ -59,7 +59,7 @@ class AndroidSignalScanner(context: Context, clock: Clock) : SignalScanner {
     /** Limitations that reduce or prevent results although scanning has started. */
     private fun currentWarnings(lowEnergyActive: Boolean): Set<ScanWarning> = buildSet {
         if (!lowEnergyActive) add(ScanWarning.LOW_ENERGY_UNAVAILABLE)
-        if (Build.VERSION.SDK_INT < 31 && !isLocationServiceEnabled()) add(ScanWarning.LOCATION_SERVICES_OFF)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S && !isLocationServiceEnabled()) add(ScanWarning.LOCATION_SERVICES_OFF)
         if (!hasFineLocationPermission()) add(ScanWarning.LOCATION_PERMISSION_MISSING)
     }
 
@@ -69,7 +69,7 @@ class AndroidSignalScanner(context: Context, clock: Clock) : SignalScanner {
     /** Up to Android 11, scans deliver no results while location services are switched off. */
     private fun isLocationServiceEnabled(): Boolean {
         val locationManager = appContext.getSystemService(Context.LOCATION_SERVICE) as LocationManager
-        return if (Build.VERSION.SDK_INT >= 28) {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             locationManager.isLocationEnabled
         } else {
             @Suppress("DEPRECATION")

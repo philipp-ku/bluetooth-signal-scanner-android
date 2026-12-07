@@ -59,7 +59,13 @@ class ScreenshotTest {
         SimulatedDevice("AC:BF:71:22:10:4E", "LE-Bose QC45", -66.0, 7.0),
         SimulatedDevice("5D:12:8A:F0:07:B3", null, -82.0, 5.0, payload = AdvertisingPayload(ManufacturerData(0x004C, byteArrayOf(0x10)))),
         SimulatedDevice("6A:01:22:9C:44:D0", null, -58.0, 4.0, payload = AdvertisingPayload(serviceUuids16 = listOf(0xFE2C))),
-        SimulatedDevice("D2:44:19:7A:0E:61", null, -64.0, 4.0, payload = AdvertisingPayload(ManufacturerData(0x0087, byteArrayOf(1)), appearance = 0x00C2)),
+        SimulatedDevice(
+            "D2:44:19:7A:0E:61",
+            null,
+            -64.0,
+            4.0,
+            payload = AdvertisingPayload(ManufacturerData(0x0087, byteArrayOf(1)), appearance = 0x00C2),
+        ),
         SimulatedDevice("D8:3A:DD:01:5E:77", "Tile", -76.0, 6.0),
         SimulatedDevice("F0:F0:11:22:33:44", null, -91.0, 3.0),
     )
@@ -99,7 +105,11 @@ class ScreenshotTest {
         screenshot(activity, "${language}_1_history.png")
 
         activity.viewModel.onDeviceTapped("D2:44:19:7A:0E:61")
-        assertTrue(activity.viewModel.uiState.value!!.selectionDetail!!.contains(activity.getString(R.string.detail_manufacturer, "Garmin International, Inc.")))
+        assertTrue(
+            activity.viewModel.uiState.value!!.selectionDetail!!.contains(
+                activity.getString(R.string.detail_manufacturer, "Garmin International, Inc."),
+            ),
+        )
         screenshot(activity, "${language}_2_selection.png")
 
         activity.viewModel.onDeviceTapped(null)
@@ -145,7 +155,10 @@ class ScreenshotTest {
     private fun screenshot(activity: MainActivity, fileName: String) {
         shadowOf(Looper.getMainLooper()).idleFor(600, TimeUnit.MILLISECONDS)
         val root = activity.window.decorView
-        root.measure(View.MeasureSpec.makeMeasureSpec(WIDTH, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(HEIGHT, View.MeasureSpec.EXACTLY))
+        root.measure(
+            View.MeasureSpec.makeMeasureSpec(WIDTH, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(HEIGHT, View.MeasureSpec.EXACTLY),
+        )
         root.layout(0, 0, WIDTH, HEIGHT)
         val bitmap = Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888)
         root.draw(Canvas(bitmap))

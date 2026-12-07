@@ -1,6 +1,6 @@
 // Architecture tests: verify the Clean Architecture rules on the source code of all modules.
 plugins {
-    id("org.jetbrains.kotlin.jvm")
+    alias(libs.plugins.kotlin.jvm)
 }
 
 java {
@@ -15,8 +15,8 @@ kotlin {
 }
 
 dependencies {
-    testImplementation("com.lemonappdev:konsist:0.17.3")
-    testImplementation("junit:junit:4.13.2")
+    testImplementation(libs.konsist)
+    testImplementation(libs.junit)
 }
 
 tasks.test {

@@ -68,11 +68,10 @@ class LayerDependencyTest {
     }
 
     /** @return the layer a package or import belongs to, or `null` for the root package (e.g. `R`) and libraries. */
-    private fun layerOf(name: String?): String? =
-        name?.removePrefix("$ROOT_PACKAGE.")
-            ?.takeIf { it != name }
-            ?.substringBefore('.')
-            ?.takeIf { it in allowedDependencies }
+    private fun layerOf(name: String?): String? = name?.removePrefix("$ROOT_PACKAGE.")
+        ?.takeIf { it != name }
+        ?.substringBefore('.')
+        ?.takeIf { it in allowedDependencies }
 
     private companion object {
         const val ROOT_PACKAGE = "de.btsignal.meter"

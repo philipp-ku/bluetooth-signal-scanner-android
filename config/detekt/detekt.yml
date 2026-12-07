@@ -1,0 +1,30 @@
+# Deviations from the detekt default configuration (https://detekt.dev/docs/rules/), each with its reason.
+# Run with ./gradlew detekt; findings fail the build.
+
+style:
+  MaxLineLength:
+    # Same limit as ktlint (.editorconfig).
+    maxLineLength: 140
+  MagicNumber:
+    ignoreEnums: true
+    excludes:
+      - '**/test/**'
+      # Custom views draw with many layout sizes in dp; naming each of them would not add clarity.
+      - '**/ui/**'
+  ReturnCount:
+    # Early returns for invalid input ("guard clauses") keep the parsers flat and readable.
+    excludeGuardClauses: true
+
+complexity:
+  CyclomaticComplexMethod:
+    # Exhaustive `when` mappings (enum → string resource) are simple, even with many entries.
+    ignoreSimpleWhenEntries: true
+  TooManyFunctions:
+    # Activities and screens implement listener interfaces; overrides and private helpers are not API surface.
+    ignoreOverridden: true
+    ignorePrivate: true
+  LongParameterList:
+    # Default values keep call sites short (e.g. test fixtures, drawing helpers).
+    ignoreDefaultParameters: true
+    # One use case per action: the view model receives each of them via its constructor.
+    constructorThreshold: 10

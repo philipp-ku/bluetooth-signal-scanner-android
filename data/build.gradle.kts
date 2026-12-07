@@ -3,8 +3,8 @@ import java.time.LocalDate
 
 // Android adapters for the ports of the domain layer (Bluetooth, assets, SharedPreferences).
 plugins {
-    id("com.android.library")
-    id("org.jetbrains.kotlin.android")
+    alias(libs.plugins.android.library)
+    alias(libs.plugins.kotlin.android)
 }
 
 android {
@@ -25,7 +25,7 @@ android {
 
 dependencies {
     implementation(project(":domain"))
-    testImplementation("junit:junit:4.13.2")
+    testImplementation(libs.junit)
 }
 
 /**
@@ -41,8 +41,10 @@ tasks.register("updateSigDatabase") {
     val outDir = layout.projectDirectory.dir("src/main/assets/sig").asFile
     doLast {
         val base = "https://bitbucket.org/bluetooth-SIG/public/raw/main/assigned_numbers"
+
         /** Downloads a YAML file below [base]. */
         fun fetch(path: String): String = URI("$base/$path").toURL().readText()
+
         /** Removes YAML single or double quotes; tabs are replaced because they separate TSV columns. */
         fun unquote(raw: String): String {
             val t = raw.trim()
@@ -52,6 +54,7 @@ tasks.register("updateSigDatabase") {
                 else -> t
             }.replace('\t', ' ')
         }
+
         /** Extracts flat `- key: 0x…` / `name: …` list entries. */
         fun pairs(text: String, key: String): List<Pair<Int, String>> =
             Regex("""-\s*$key:\s*0x([0-9A-Fa-f]+)\s*\r?\n\s*name:\s*(.+)""").findAll(text)
@@ -66,15 +69,19 @@ tasks.register("updateSigDatabase") {
             for (line in text.lines()) {
                 val l = line.trim()
                 Regex("""^-\s*category:\s*0x([0-9A-Fa-f]+)""").find(l)?.let {
-                    category = it.groupValues[1].toInt(16); inCategoryName = true; pendingSub = -1
+                    category = it.groupValues[1].toInt(16)
+                    inCategoryName = true
+                    pendingSub = -1
                 }
                 Regex("""^-\s*value:\s*0x([0-9A-Fa-f]+)""").find(l)?.let { pendingSub = it.groupValues[1].toInt(16) }
                 Regex("""^name:\s*(.+)""").find(l)?.let {
                     val name = unquote(it.groupValues[1])
                     if (pendingSub >= 0) {
-                        out += ((category shl 6) or pendingSub) to name; pendingSub = -1
+                        out += ((category shl 6) or pendingSub) to name
+                        pendingSub = -1
                     } else if (inCategoryName && category >= 0) {
-                        out += (category shl 6) to name; inCategoryName = false
+                        out += (category shl 6) to name
+                        inCategoryName = false
                     }
                 }
             }
@@ -95,7 +102,7 @@ tasks.register("updateSigDatabase") {
         write("appearance.tsv", appearances(fetch("core/appearance_values.yaml")), 4)
         File(outDir, "SOURCE.txt").writeText(
             "Source: Bluetooth SIG Assigned Numbers\n$base\nRetrieved: ${LocalDate.now()}\n" +
-                "Copyright Bluetooth SIG, Inc. The Bluetooth word mark and logos are owned by Bluetooth SIG, Inc.\n"
+                "Copyright Bluetooth SIG, Inc. The Bluetooth word mark and logos are owned by Bluetooth SIG, Inc.\n",
         )
     }
 }

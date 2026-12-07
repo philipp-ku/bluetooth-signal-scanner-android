@@ -20,20 +20,18 @@ class DeviceTextFormatter(private val resources: Resources) {
     /**
      * @return the advertised name, else a description derived from the identity, else "unknown device".
      */
-    fun title(device: DeviceSnapshot): String =
-        device.advertisedName?.takeIf { it.isNotBlank() }
-            ?: device.identity.description?.let(::describe)
-            ?: resources.getString(R.string.device_unknown)
+    fun title(device: DeviceSnapshot): String = device.advertisedName?.takeIf { it.isNotBlank() }
+        ?: device.identity.description?.let(::describe)
+        ?: resources.getString(R.string.device_unknown)
 
     /**
      * Short form for the chart legend.
      *
      * @return the advertised name, else the first part of the description, else the end of the address.
      */
-    fun legendLabel(device: DeviceSnapshot): String =
-        device.advertisedName?.takeIf { it.isNotBlank() }
-            ?: device.identity.description?.let { describe(it).substringBefore(" · ") }
-            ?: device.address.value.takeLast(LEGEND_ADDRESS_SUFFIX_LENGTH)
+    fun legendLabel(device: DeviceSnapshot): String = device.advertisedName?.takeIf { it.isNotBlank() }
+        ?: device.identity.description?.let { describe(it).substringBefore(" · ") }
+        ?: device.address.value.takeLast(LEGEND_ADDRESS_SUFFIX_LENGTH)
 
     /**
      * @param nowMs the current time, used for the "seen … s ago" hint.
@@ -60,18 +58,19 @@ class DeviceTextFormatter(private val resources: Resources) {
      * @return the distance rounded to a precision that matches the estimate's accuracy.
      */
     fun distance(meters: Double): String = when {
-        meters < 1.0 -> resources.getString(R.string.distance_below_one_meter)
-        meters < 10.0 -> resources.getString(R.string.distance_meters_decimal, meters)
-        meters < 100.0 -> resources.getString(R.string.distance_meters, meters)
+        meters < ONE_METER -> resources.getString(R.string.distance_below_one_meter)
+        meters < DECIMAL_PRECISION_LIMIT_METERS -> resources.getString(R.string.distance_meters_decimal, meters)
+        meters < FAR_DISTANCE_METERS -> resources.getString(R.string.distance_meters, meters)
         else -> resources.getString(R.string.distance_far)
     }
 
     /** @return the display text for a derived device description. */
     fun describe(description: DeviceDescription): String = when (description) {
         is DeviceDescription.Product -> resources.getString(productText(description.product))
-        is DeviceDescription.Category -> description.company
-            ?.let { resources.getString(R.string.description_category_with_company, description.category, it) }
-            ?: description.category
+        is DeviceDescription.Category ->
+            description.company
+                ?.let { resources.getString(R.string.description_category_with_company, description.category, it) }
+                ?: description.category
         is DeviceDescription.Company -> resources.getString(R.string.description_company, description.company)
         is DeviceDescription.UnregisteredCompany ->
             resources.getString(R.string.description_unregistered_company, description.companyId)
@@ -135,6 +134,13 @@ class DeviceTextFormatter(private val resources: Resources) {
 
     private companion object {
         const val SEPARATOR = " · "
+        const val ONE_METER = 1.0
+
+        /** Below this distance one decimal is shown; the estimate is not precise enough beyond. */
+        const val DECIMAL_PRECISION_LIMIT_METERS = 10.0
+
+        /** Beyond this distance only "far" is shown. */
+        const val FAR_DISTANCE_METERS = 100.0
         const val MILLIS_PER_SECOND = 1000
         const val MIN_SECONDS_FOR_AGE_HINT = 2
         const val LEGEND_ADDRESS_SUFFIX_LENGTH = 5

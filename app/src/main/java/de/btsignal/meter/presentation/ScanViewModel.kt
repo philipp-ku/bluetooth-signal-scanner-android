@@ -20,6 +20,7 @@ import de.btsignal.meter.domain.usecase.StopScanning
  *
  * @param refreshScheduler refreshes the display periodically while the screen is visible.
  */
+@Suppress("TooManyFunctions") // One public function per user action on the screen.
 class ScanViewModel(
     private val startScanning: StartScanning,
     private val stopScanning: StopScanning,
@@ -33,10 +34,12 @@ class ScanViewModel(
 ) : ViewModel() {
 
     private val mutableUiState = MutableLiveData<ScanUiState>()
+
     /** The current display state. */
     val uiState: LiveData<ScanUiState> get() = mutableUiState
 
     private val mutableEvents = MutableLiveData<OneTimeEvent<ScanEvent>>()
+
     /** One-time requests to the activity. */
     val events: LiveData<OneTimeEvent<ScanEvent>> get() = mutableEvents
 

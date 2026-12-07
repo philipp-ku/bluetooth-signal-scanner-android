@@ -22,6 +22,7 @@ On a fresh Linux machine or cloud container, `scripts/setup-android-sdk.sh` inst
 | Android lint | `./gradlew lintDebug` (must report 0 errors) |
 | Code style | `./gradlew ktlintCheck`; fix automatically with `./gradlew ktlintFormat` |
 | Static analysis | `./gradlew detekt` (config: `config/detekt/detekt.yml`) |
+| License check | `./gradlew :app:licenseeAndroidRelease` (also runs inside `assembleDebug`, `assembleRelease` and `check`) |
 | Full check (as CI) | `./gradlew assembleDebug test lintDebug ktlintCheck detekt` |
 | Update SIG database | `./gradlew :data:updateSigDatabase` (network access to bitbucket.org) |
 
@@ -58,6 +59,9 @@ di → domain, data, presentation. Fix a violation by moving code, not by weaken
   App: Robolectric (`@Config(sdk = [35])`, `qualifiers = "de"` for German).
   Test classes end with `Test`; test names are descriptive backtick sentences.
 - **Dependencies**: versions only in `gradle/libs.versions.toml`; never inline in build files.
+- **Licenses**: new runtime dependencies must pass the Licensee check (allowlist in `app/build.gradle.kts`,
+  ADR 0010). Never extend the allowlist to make a build pass without a justification in the PR.
+  The in-app library list is generated; do not maintain it by hand.
 - **Static analysis**: fix detekt findings in code. A suppression needs a reason in a comment;
   rule changes go into `config/detekt/detekt.yml` with a justification.
 - **Commits**: English, imperative subject line, body explains the why. Add user-visible changes to

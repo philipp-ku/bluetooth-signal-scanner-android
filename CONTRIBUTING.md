@@ -7,6 +7,8 @@ the same rules in [AGENTS.md](AGENTS.md) (commands, architecture, conventions, p
 1. Open an issue with the bug or feature template; describe the goal and acceptance criteria.
 2. Create a branch from `main`, implement the change with tests, run `./gradlew ktlintFormat`.
 3. Run the full check: `./gradlew assembleDebug test lintDebug ktlintCheck detekt`.
+   The license check of the runtime dependencies (Licensee) runs as part of `assembleDebug`; run it alone with
+   `./gradlew :app:licenseeAndroidRelease`.
 4. Open a pull request; the template contains the checklist. CI must be green before merging.
 
 Design decisions are documented in [docs/adr/](docs/adr/); user-visible changes go into

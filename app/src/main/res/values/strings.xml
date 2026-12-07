@@ -116,8 +116,8 @@
     <string name="licenses_app_heading">This app</string>
     <string name="licenses_app_body">Copyright 2026 Philipp Küfner. Licensed under the Apache License, Version 2.0.</string>
     <string name="licenses_libraries_heading">Libraries</string>
-    <string name="licenses_libraries_intro">This app bundles the following libraries, all licensed under the Apache License, Version 2.0:</string>
-    <string name="licenses_libraries_list" translatable="false">• AndroidX (activity, annotation, collection, core, lifecycle, profileinstaller, savedstate, startup, tracing)\n• Kotlin standard library\n• kotlinx-coroutines\n• JetBrains annotations\n• Guava listenablefuture</string>
+    <string name="licenses_libraries_intro">This app bundles the following libraries, listed with their licenses:</string>
+    <string name="licenses_library_entry" translatable="false">• %1$s %2$s – %3$s</string>
     <string name="licenses_data_heading">Bluetooth SIG data</string>
     <string name="licenses_data_body">Device names are resolved with the Bluetooth SIG “Assigned Numbers” (https://bitbucket.org/bluetooth-SIG/public), Copyright Bluetooth SIG, Inc. This data is not covered by the Apache License. “Bluetooth” is a registered trademark of Bluetooth SIG, Inc.</string>
     <string name="licenses_apache_heading" translatable="false">Apache License, Version 2.0</string>

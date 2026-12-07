@@ -18,10 +18,7 @@ import de.btsignal.meter.domain.port.ScanListener
  * @param clock time base for the measurements.
  */
 @SuppressLint("MissingPermission")
-internal class LowEnergyScanner(
-    private val adapter: BluetoothAdapter,
-    private val clock: Clock,
-) {
+internal class LowEnergyScanner(private val adapter: BluetoothAdapter, private val clock: Clock) {
     private var listener: ScanListener? = null
 
     /** `true` between a successful [start] and [stop] or a scan failure. */
@@ -56,7 +53,15 @@ internal class LowEnergyScanner(
 
     /** Stops scanning; safe to call when not running. */
     fun stop() {
-        if (isRunning) runCatching { adapter.bluetoothLeScanner?.stopScan(callback) }
+        if (isRunning) {
+            try {
+                adapter.bluetoothLeScanner?.stopScan(callback)
+            } catch (_: SecurityException) {
+                // Permission revoked while scanning: the system stops the scan itself.
+            } catch (_: IllegalStateException) {
+                // Bluetooth was switched off meanwhile, so there is no scan left to stop.
+            }
+        }
         isRunning = false
         listener = null
     }

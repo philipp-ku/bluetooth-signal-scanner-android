@@ -7,6 +7,10 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    ignore:
+      # The version of the Android runtime is tied to the SDK mapping hard-coded in Robolectric,
+      # so it is updated by hand together with Robolectric (see docs/adr/0008).
+      - dependency-name: "org.robolectric:android-all-instrumented"
     groups:
       android-gradle-plugin-and-kotlin:
         patterns:

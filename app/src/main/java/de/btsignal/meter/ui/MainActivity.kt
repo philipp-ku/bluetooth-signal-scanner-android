@@ -20,7 +20,9 @@ import de.btsignal.meter.ui.theme.Palette
  * Entry point of the app. Handles platform concerns (permissions, switching Bluetooth on, lifecycle)
  * and forwards user actions from the [ScanScreen] to the [ScanViewModel].
  */
-class MainActivity : ComponentActivity(), ScanScreen.Listener {
+class MainActivity :
+    ComponentActivity(),
+    ScanScreen.Listener {
 
     /** Internal instead of private so that UI tests can inspect it. */
     internal val viewModel: ScanViewModel by viewModels {

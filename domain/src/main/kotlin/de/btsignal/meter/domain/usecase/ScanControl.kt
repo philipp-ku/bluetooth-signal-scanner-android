@@ -12,10 +12,7 @@ import de.btsignal.meter.domain.port.SignalScanner
  * @param scanner the source of measurements.
  * @param recordAdvertisement stores each measurement.
  */
-class StartScanning(
-    private val scanner: SignalScanner,
-    private val recordAdvertisement: RecordAdvertisement,
-) {
+class StartScanning(private val scanner: SignalScanner, private val recordAdvertisement: RecordAdvertisement) {
     /**
      * @param onProblem called for problems that occur after scanning has started.
      * @return whether scanning was started, including any limitations.

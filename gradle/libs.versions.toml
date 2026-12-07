@@ -2,17 +2,17 @@
 # Dependabot keeps these versions up to date (.github/dependabot.yml).
 
 [versions]
-agp = "8.7.3"
-kotlin = "2.0.21"
+agp = "9.5.3"
+kotlin = "2.5.0"
 androidx-activity = "1.9.3"
 androidx-lifecycle = "2.8.7"
 junit = "4.13.2"
-robolectric = "4.16"
+robolectric = "4.18.1"
 # Android runtime for Robolectric; must match the Robolectric version and compileSdk (see app/build.gradle.kts).
-robolectric-android-all = "15-robolectric-13954326-i7"
-konsist = "0.17.3"
-ktlint-gradle = "12.1.2"
-detekt = "1.23.7"
+robolectric-android-all = "15-robolectric-14663667-2-i7"
+konsist = "0.18.1"
+ktlint-gradle = "14.2.0"
+detekt = "1.23.8"
 
 [libraries]
 androidx-activity-ktx = { module = "androidx.activity:activity-ktx", version.ref = "androidx-activity" }
@@ -26,7 +26,6 @@ konsist = { module = "com.lemonappdev:konsist", version.ref = "konsist" }
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlint-gradle" }
 detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }

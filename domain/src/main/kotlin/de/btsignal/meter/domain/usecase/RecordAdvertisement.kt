@@ -9,10 +9,7 @@ import de.btsignal.meter.domain.tracking.DeviceRegistry
  * @param registry the tracked devices.
  * @param identifyDevice derives the identity of the sending device.
  */
-class RecordAdvertisement(
-    private val registry: DeviceRegistry,
-    private val identifyDevice: IdentifyDevice,
-) {
+class RecordAdvertisement(private val registry: DeviceRegistry, private val identifyDevice: IdentifyDevice) {
     /** @param advertisement the received measurement. */
     operator fun invoke(advertisement: Advertisement) {
         registry.record(advertisement, identifyDevice(advertisement))

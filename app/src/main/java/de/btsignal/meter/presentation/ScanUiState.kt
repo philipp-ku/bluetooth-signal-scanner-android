@@ -33,10 +33,7 @@ data class ScanUiState(
  * @property text the status message.
  * @property opensAppSettings tapping the status opens the app settings (e.g. when a permission is missing).
  */
-data class StatusUi(
-    val text: String,
-    val opensAppSettings: Boolean,
-)
+data class StatusUi(val text: String, val opensAppSettings: Boolean)
 
 /**
  * State of the filter controls.
@@ -45,11 +42,7 @@ data class StatusUi(
  * @property minimumRssiLabel button text for the minimum signal strength.
  * @property minimumRssiActive `true` if a minimum signal strength is set.
  */
-data class FilterUi(
-    val namedOnly: Boolean,
-    val minimumRssiLabel: String,
-    val minimumRssiActive: Boolean,
-)
+data class FilterUi(val namedOnly: Boolean, val minimumRssiLabel: String, val minimumRssiActive: Boolean)
 
 /** The chart shown above the device list. */
 enum class DisplayMode {

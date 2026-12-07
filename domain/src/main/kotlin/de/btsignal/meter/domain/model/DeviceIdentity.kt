@@ -6,10 +6,7 @@ package de.btsignal.meter.domain.model
  * @property description the most specific description found, or `null` if nothing is known.
  * @property manufacturer the full official manufacturer name according to the Bluetooth SIG, e.g. `"Apple, Inc."`.
  */
-data class DeviceIdentity(
-    val description: DeviceDescription?,
-    val manufacturer: String?,
-) {
+data class DeviceIdentity(val description: DeviceDescription?, val manufacturer: String?) {
     /**
      * Combines this identity with a newer one. New findings complement known ones but never erase them,
      * because a device does not repeat every detail in every packet.

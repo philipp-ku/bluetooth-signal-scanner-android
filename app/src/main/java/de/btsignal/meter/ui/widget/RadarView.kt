@@ -78,7 +78,8 @@ class RadarView(context: Context) : View(context) {
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         sweepShader = SweepGradient(
-            w / 2f, h / 2f,
+            w / 2f,
+            h / 2f,
             intArrayOf(Color.TRANSPARENT, Color.TRANSPARENT, SWEEP_COLOR_SOFT, SWEEP_COLOR_STRONG),
             floatArrayOf(0f, 0.75f, 0.97f, 1f),
         )

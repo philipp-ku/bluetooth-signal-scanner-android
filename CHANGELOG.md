@@ -8,6 +8,8 @@ versions follow [Semantic Versioning](https://semver.org/) (`versionName` in `ap
 ### Changed
 - Development tooling: version catalog, ktlint, detekt, Dependabot, agent skills, Claude GitHub
   workflow, issue and pull request templates, architecture decision records. No change for users.
+- Dependency updates: Android Gradle plugin 9.5.3 (built-in Kotlin), Kotlin 2.5.0, Robolectric 4.18.1,
+  Konsist 0.18.1, ktlint-gradle 14.2.0, detekt 1.23.8.
 
 ## [2.1] - 2026-12-06
 

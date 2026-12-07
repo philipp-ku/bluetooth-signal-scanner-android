@@ -6,10 +6,7 @@ package de.btsignal.meter.domain.model
  * @property namedOnly show only devices that broadcast a name themselves.
  * @property minimumRssi minimum signal strength in dBm; `null` shows devices of any strength.
  */
-data class DeviceFilter(
-    val namedOnly: Boolean = false,
-    val minimumRssi: Int? = null,
-) {
+data class DeviceFilter(val namedOnly: Boolean = false, val minimumRssi: Int? = null) {
     /**
      * @param device the device to check.
      * @return `true` if the device passes all filter criteria.

@@ -2,5 +2,6 @@
 build/
 local.properties
 .idea/
+.kotlin/
 *.iml
 .claude/settings.local.json

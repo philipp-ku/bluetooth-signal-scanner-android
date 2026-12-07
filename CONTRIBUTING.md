@@ -12,6 +12,12 @@ the same rules in [AGENTS.md](AGENTS.md) (commands, architecture, conventions, p
 Design decisions are documented in [docs/adr/](docs/adr/); user-visible changes go into
 [CHANGELOG.md](CHANGELOG.md).
 
+## License of contributions
+This project is licensed under the [Apache License 2.0](LICENSE). By submitting a contribution you agree
+that it is licensed under the same terms (inbound = outbound), as described in section 5 of the license.
+Do not contribute files under other licenses; the Bluetooth SIG data in `data/src/main/assets/sig/` is
+the only third-party exception (see [NOTICE](NOTICE)).
+
 ## Setup
 - JDK 17+ and the Android SDK (Android Studio, or `scripts/setup-android-sdk.sh` on Linux).
 - Open the project folder in Android Studio, or use the Gradle wrapper (`./gradlew`).

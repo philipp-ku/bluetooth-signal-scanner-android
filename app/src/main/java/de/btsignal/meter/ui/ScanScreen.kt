@@ -57,6 +57,9 @@ class ScanScreen(private val context: Context, private val listener: Listener) {
 
         /** A device was tapped in the list or radar; `null` for a tap outside any device. */
         fun onDeviceTapped(address: String?)
+
+        /** The "Open-source licenses" link was tapped. */
+        fun onLicensesClicked()
     }
 
     private val padding = context.dpInt(12f)
@@ -81,6 +84,12 @@ class ScanScreen(private val context: Context, private val listener: Listener) {
         background = roundedBackground(Palette.SURFACE, radiusDp = 15f, strokeColor = Palette.GRID)
         setOnClickListener { listener.onMinimumRssiClicked() }
     }
+    private val licensesLink = text(sizeSp = 12f, color = Palette.TEXT_MUTED).apply {
+        setText(R.string.licenses_link)
+        gravity = Gravity.CENTER
+        setPadding(padding, context.dpInt(10f), padding, context.dpInt(10f))
+        setOnClickListener { listener.onLicensesClicked() }
+    }
     private val chart = RssiChartView(context).apply { setOnClickListener { listener.onDeviceTapped(null) } }
     private val radar = RadarView(context).apply { onDeviceTapped = listener::onDeviceTapped }
     private val summaryText = text(sizeSp = 13f, color = Palette.TEXT).apply {
@@ -102,6 +111,7 @@ class ScanScreen(private val context: Context, private val listener: Listener) {
         addView(summaryText)
         addView(selectionText)
         addView(deviceList(), LinearLayout.LayoutParams(MATCH, 0, LIST_WEIGHT))
+        addView(licensesLink)
     }
 
     /** Shows the given state in all views. */

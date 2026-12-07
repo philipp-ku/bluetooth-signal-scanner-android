@@ -100,3 +100,11 @@ Source and retrieval date are recorded in `data/src/main/assets/sig/SOURCE.txt`.
 
 ## Screenshot test
 `./gradlew testDebugUnitTest` launches the app under Robolectric with simulated measurements and saves screenshots in both languages (`en_*.png`, `de_*.png`) to `app/build/screenshots/`.
+
+## License
+The code is licensed under the [Apache License 2.0](LICENSE) by Philipp Küfner (see also [NOTICE](NOTICE)),
+**except** `data/src/main/assets/sig/`: those Bluetooth SIG tables remain under the copyright of
+Bluetooth SIG, Inc. and are not covered by the Apache License (see [data/SIG-DATA-NOTICE.md](data/SIG-DATA-NOTICE.md)).
+"Bluetooth" is a registered trademark of Bluetooth SIG, Inc.
+
+The app shows the notices of all bundled open-source libraries under *Open-source licenses* at the bottom of the main screen.

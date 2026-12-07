@@ -1,5 +1,7 @@
 # BT Signalmesser – Bluetooth Signal Meter (Android)
 
+[![CI](https://github.com/philipp-ku/bluetooth-signal-scanner-android/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/philipp-ku/bluetooth-signal-scanner-android/actions/workflows/ci.yml)
+
 Measures the signal strength (RSSI, in dBm) of all nearby Bluetooth devices and displays it graphically.
 
 The app is available in **English and German** and follows the device language automatically (see "Languages").

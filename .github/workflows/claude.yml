@@ -1,6 +1,6 @@
 # Lets Claude work on issues and pull requests: mention @claude in an issue, a comment or a review.
-# Claude then answers, or implements the request on a branch and opens a pull request,
-# which CI checks like any other.
+# Claude then answers, or implements the request on a branch and always opens a pull request
+# itself (see claude_args below), which CI checks like any other.
 #
 # Setup (once): install the Claude GitHub App on this repository and add the repository secret
 # CLAUDE_CODE_OAUTH_TOKEN (create it with `claude setup-token`) or ANTHROPIC_API_KEY.
@@ -59,3 +59,10 @@ jobs:
           # Lets Claude read CI results of pull requests.
           additional_permissions: |
             actions: read
+          # By default the action only pushes a branch and posts a "Create PR" link. In this repository
+          # Claude opens the pull request itself, so that CI checks the change right away. gh runs with
+          # the Claude App token (not GITHUB_TOKEN), so the new pull request triggers the CI workflow.
+          # Merging stays manual.
+          claude_args: |
+            --allowedTools "Bash(gh pr create:*),Bash(gh pr view:*)"
+            --append-system-prompt "When you were asked to change code or files and have committed and pushed your work to a new branch, always open a pull request against main yourself with gh pr create --base main --head <branch> instead of only posting a 'Create PR' link. Use an English title in imperative mood, describe what changed and why, list the checks you ran, and include 'Closes #<issue number>' when working on an issue. Put the pull request link in your final comment. If a pull request for the branch already exists, push to it instead of opening another one. Never merge pull requests."

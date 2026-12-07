@@ -2,8 +2,8 @@
 # Dependabot keeps these versions up to date (.github/dependabot.yml).
 
 [versions]
-agp = "8.7.3"
-kotlin = "2.0.21"
+agp = "9.5.3"
+kotlin = "2.5.0"
 androidx-activity = "1.9.3"
 androidx-lifecycle = "2.8.7"
 junit = "4.13.2"

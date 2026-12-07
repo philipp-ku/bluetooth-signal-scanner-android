@@ -11,3 +11,4 @@
 - [ ] Public declarations have KDoc
 - [ ] `CHANGELOG.md` updated (section "Unreleased") for user-visible changes
 - [ ] ADR added in `docs/adr/` for architecturally significant decisions
+- [ ] New/changed runtime dependencies: license check passes, allowlist unchanged (or justified)

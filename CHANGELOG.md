@@ -12,6 +12,9 @@ versions follow [Semantic Versioning](https://semver.org/) (`versionName` in `ap
   libraries, the app's license, the Apache License 2.0 text and the Bluetooth SIG copyright.
 
 ### Changed
+- The library list in "Open-source licenses" is now generated automatically from the bundled
+  dependencies (name, version, license). The build fails if a dependency has a license that is not
+  on the allowlist (Apache-2.0, MIT, BSD-2-Clause, BSD-3-Clause).
 - Development tooling: version catalog, ktlint, detekt, Dependabot, agent skills, Claude GitHub
   workflow, issue and pull request templates, architecture decision records. No change for users.
 - Dependency updates: Android Gradle plugin 9.5.3 (built-in Kotlin), Kotlin 2.5.0, Robolectric 4.18.1,

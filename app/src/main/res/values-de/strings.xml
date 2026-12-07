@@ -92,7 +92,7 @@
     <string name="licenses_app_heading">Diese App</string>
     <string name="licenses_app_body">Copyright 2026 Philipp Küfner. Lizenziert unter der Apache License, Version 2.0.</string>
     <string name="licenses_libraries_heading">Bibliotheken</string>
-    <string name="licenses_libraries_intro">Diese App enthält die folgenden Bibliotheken, alle unter der Apache License, Version 2.0, lizenziert:</string>
+    <string name="licenses_libraries_intro">Diese App enthält die folgenden Bibliotheken, aufgeführt mit ihren Lizenzen:</string>
     <string name="licenses_data_heading">Bluetooth-SIG-Daten</string>
     <string name="licenses_data_body">Gerätenamen werden mit den „Assigned Numbers“ der Bluetooth SIG (https://bitbucket.org/bluetooth-SIG/public) aufgelöst, Copyright Bluetooth SIG, Inc. Diese Daten fallen nicht unter die Apache License. „Bluetooth“ ist eine eingetragene Marke der Bluetooth SIG, Inc.</string>
 </resources>

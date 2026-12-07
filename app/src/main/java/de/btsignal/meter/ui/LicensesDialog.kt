@@ -54,7 +54,7 @@ object LicensesDialog {
         section(context.getString(R.string.licenses_app_heading), context.getString(R.string.licenses_app_body))
         section(
             context.getString(R.string.licenses_libraries_heading),
-            context.getString(R.string.licenses_libraries_intro) + "\n\n" + context.getString(R.string.licenses_libraries_list),
+            context.getString(R.string.licenses_libraries_intro) + "\n\n" + librariesText(context),
         )
         section(context.getString(R.string.licenses_data_heading), context.getString(R.string.licenses_data_body))
         section(context.getString(R.string.licenses_apache_heading), apacheLicenseText(context), monospace = true)
@@ -64,6 +64,11 @@ object LicensesDialog {
             addView(column)
             column.forEachText { it.setTextColor(Palette.TEXT) }
         }
+    }
+
+    /** Lists the libraries from the `artifacts.json` that Licensee generates from the runtime classpath. */
+    private fun librariesText(context: Context): String = LicenseNotices.readAsset(context).joinToString("\n") {
+        context.getString(R.string.licenses_library_entry, it.name, it.version, it.licenses)
     }
 
     private fun apacheLicenseText(context: Context): String =

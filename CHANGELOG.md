@@ -5,6 +5,12 @@ versions follow [Semantic Versioning](https://semver.org/) (`versionName` in `ap
 
 ## [Unreleased]
 
+### Added
+- The project is licensed under the Apache License 2.0 (`LICENSE`, `NOTICE`). The bundled Bluetooth SIG
+  data is explicitly excluded and stays under the copyright of Bluetooth SIG, Inc.
+- In-app "Open-source licenses" screen (link at the bottom of the main screen) with the bundled
+  libraries, the app's license, the Apache License 2.0 text and the Bluetooth SIG copyright.
+
 ### Changed
 - Development tooling: version catalog, ktlint, detekt, Dependabot, agent skills, Claude GitHub
   workflow, issue and pull request templates, architecture decision records. No change for users.

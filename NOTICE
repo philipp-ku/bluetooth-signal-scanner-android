@@ -1,0 +1,12 @@
+BT Signal Meter
+Copyright 2026 Philipp Küfner
+
+This product includes data from the Bluetooth SIG "Assigned Numbers"
+(https://bitbucket.org/bluetooth-SIG/public), Copyright Bluetooth SIG, Inc.
+These files are NOT covered by the Apache License 2.0; see "Third-party data" below.
+
+Third-party data
+----------------
+The files in data/src/main/assets/sig/ (*.tsv, SOURCE.txt) originate from the Bluetooth SIG
+and remain under the copyright of Bluetooth SIG, Inc. "Bluetooth" is a registered trademark
+of Bluetooth SIG, Inc.

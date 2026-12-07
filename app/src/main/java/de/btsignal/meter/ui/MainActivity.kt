@@ -125,4 +125,8 @@ class MainActivity :
     override fun onClearClicked() = viewModel.onClearClicked()
 
     override fun onDeviceTapped(address: String?) = viewModel.onDeviceTapped(address)
+
+    override fun onLicensesClicked() {
+        LicensesDialog.show(this)
+    }
 }

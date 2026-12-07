@@ -13,10 +13,7 @@ import de.btsignal.meter.domain.tracking.DeviceRegistry
  * @param registry the tracked devices.
  * @param clock the time base of the measurements.
  */
-class GetDeviceOverview(
-    private val registry: DeviceRegistry,
-    private val clock: Clock,
-) {
+class GetDeviceOverview(private val registry: DeviceRegistry, private val clock: Clock) {
     /**
      * @param filter the user's restriction of the displayed devices.
      * @return the visible devices (active first, then strongest first) and counts.

@@ -7,10 +7,7 @@ package de.btsignal.meter.domain.model
  * descending signal strength.
  * @property trackedCount number of all tracked devices, including those hidden by the filter.
  */
-data class DeviceOverview(
-    val visibleDevices: List<DeviceSnapshot>,
-    val trackedCount: Int,
-) {
+data class DeviceOverview(val visibleDevices: List<DeviceSnapshot>, val trackedCount: Int) {
     /** Number of devices hidden by the filter. */
     val hiddenCount: Int get() = trackedCount - visibleDevices.size
 

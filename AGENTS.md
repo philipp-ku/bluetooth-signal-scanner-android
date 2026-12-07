@@ -68,6 +68,13 @@ di → domain, data, presentation. Fix a violation by moving code, not by weaken
 - Robolectric runs offline: its Android runtime comes from the `robolectricRuntime` Gradle
   configuration in `app/build.gradle.kts` (version `robolectric-android-all` in the version catalog).
   When updating Robolectric or `compileSdk`, update that artifact too, or tests try to download it at runtime.
+- Finding the right `robolectric-android-all` version: if app tests fail with
+  "Path is not a file: …android-all-instrumented-<version>.jar", that file name is the version Robolectric
+  expects for the SDK. Put exactly that into the version catalog. Dependabot ignores this artifact
+  (`.github/dependabot.yml`), so it is only changed by hand together with Robolectric.
+- AGP 9 has Kotlin built in: do not add the `org.jetbrains.kotlin.android` plugin (`kotlin-android`) again.
+  Configure the JVM target with `kotlin { compilerOptions { … } }`.
+- Unit tests run only for the debug build type (`testDebugUnitTest`).
 - Bluetooth only works on a real device; tests use `FakeScanner` (`app/src/test/.../TestDoubles.kt`).
 - RSSI values come with a monotonic timestamp (`SystemClock.elapsedRealtime`); keep `Clock` and
   measurement timestamps on the same time base.

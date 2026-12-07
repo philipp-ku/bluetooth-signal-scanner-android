@@ -17,11 +17,7 @@ import kotlin.math.roundToInt
  * @param discoveryIndex sequence number in order of discovery.
  * @param policy retention and smoothing rules.
  */
-internal class TrackedDevice(
-    private val address: DeviceAddress,
-    private val discoveryIndex: Int,
-    private val policy: TrackingPolicy,
-) {
+internal class TrackedDevice(private val address: DeviceAddress, private val discoveryIndex: Int, private val policy: TrackingPolicy) {
     private val samples = ArrayDeque<RssiSample>()
     private val transports = mutableSetOf<Transport>()
     private var advertisedName: String? = null

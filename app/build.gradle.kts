@@ -1,10 +1,9 @@
 // Presentation layer and composition root (wires domain and data together).
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
 }
 
-val robolectricRuntime: Configuration by configurations.creating { isTransitive = false }
+val robolectricRuntime = configurations.create("robolectricRuntime") { isTransitive = false }
 
 android {
     namespace = "de.btsignal.meter"
@@ -35,9 +34,6 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions {
-        jvmTarget = "17"
-    }
     testOptions {
         unitTests.isIncludeAndroidResources = true
         unitTests.all {
@@ -48,6 +44,12 @@ android {
             it.inputs.files(robolectricRuntime)
             it.systemProperty("shot.dir", layout.buildDirectory.dir("screenshots").get().asFile.absolutePath)
         }
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
     }
 }
 

@@ -23,11 +23,7 @@ import de.btsignal.meter.domain.port.ScanListener
  * @param clock time base for the measurements.
  */
 @SuppressLint("MissingPermission")
-internal class ClassicDiscovery(
-    private val context: Context,
-    private val adapter: BluetoothAdapter,
-    private val clock: Clock,
-) {
+internal class ClassicDiscovery(private val context: Context, private val adapter: BluetoothAdapter, private val clock: Clock) {
     private var listener: ScanListener? = null
     private var isRunning = false
 
@@ -62,8 +58,16 @@ internal class ClassicDiscovery(
     fun stop() {
         if (!isRunning) return
         isRunning = false
-        runCatching { adapter.cancelDiscovery() }
-        runCatching { context.unregisterReceiver(receiver) }
+        try {
+            adapter.cancelDiscovery()
+        } catch (_: SecurityException) {
+            // Permission revoked while scanning: discovery ends on its own, nothing left to cancel.
+        }
+        try {
+            context.unregisterReceiver(receiver)
+        } catch (_: IllegalArgumentException) {
+            // Receiver was never registered or is already gone; stopping must stay idempotent.
+        }
         listener = null
     }
 

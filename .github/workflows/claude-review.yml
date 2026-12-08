@@ -1,0 +1,100 @@
+# Automatic review of pull requests by Claude: a summary comment, optional inline comments, a
+# recommendation and a label (review: approve | minor-changes | changes-needed). Claude only
+# recommends; it never approves, requests changes formally or merges (ADR 0011).
+# The review instructions live in .github/prompts/pr-review.md.
+#
+# Setup (once): the secret CLAUDE_CODE_OAUTH_TOKEN as for claude.yml, and additionally as a
+# *Dependabot* secret, otherwise Dependabot pull requests are skipped (CONTRIBUTING.md).
+#
+# The action requires this file to be identical to the one on main, so the pull request that
+# changes it is not reviewed by itself.
+name: Claude Review
+
+on:
+  # Deliberately not pull_request_target: no secrets for code from forks, and no checkout of
+  # untrusted code with secrets. Re-reviews on demand: comment "@claude review" (claude.yml).
+  pull_request:
+    types: [opened, reopened, ready_for_review]
+
+concurrency:
+  group: claude-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    # Skip drafts and forks (forks get no secrets).
+    if: |
+      github.event.pull_request.draft == false &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+      id-token: write
+      actions: read
+
+    steps:
+      # Secrets cannot be used in `if:`, so check for the token in a step. Dependabot runs only see
+      # Dependabot secrets; if it is missing there, skip cleanly instead of failing.
+      - name: Check for token
+        id: token
+        env:
+          TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          if [ -n "$TOKEN" ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::CLAUDE_CODE_OAUTH_TOKEN is not available for this run (for Dependabot it must be a Dependabot secret). Skipping the review."
+            echo "available=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check out
+        if: steps.token.outputs.available == 'true'
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      # The review instructions come from the base branch, so that a pull request cannot change
+      # the rules by which it is reviewed.
+      - name: Check out review prompt from base branch
+        if: steps.token.outputs.available == 'true'
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: trusted
+          sparse-checkout: .github/prompts
+          fetch-depth: 1
+
+      - name: Set up JDK 17
+        if: steps.token.outputs.available == 'true'
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        if: steps.token.outputs.available == 'true'
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Review
+        if: steps.token.outputs.available == 'true'
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # Claude itself and Dependabot open pull requests; the action rejects bots by default.
+          allowed_bots: "claude,dependabot"
+          # Reads the CI results of the pull request.
+          additional_permissions: |
+            actions: read
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+            PR AUTHOR: ${{ github.event.pull_request.user.login }}
+
+            Review this pull request. Read the full instructions in
+            trusted/.github/prompts/pr-review.md first and follow them exactly.
+          # Narrow allow list: no gh pr merge, no gh pr review.
+          claude_args: |
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,mcp__github_ci__get_ci_status,mcp__github_ci__get_workflow_run_details,mcp__github_ci__download_job_log,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*),Bash(gh pr edit:*),Bash(gh label create:*),Bash(gh label list:*),Bash(gh pr checks:*),Bash(./gradlew:*)"

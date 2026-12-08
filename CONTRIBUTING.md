@@ -40,6 +40,23 @@ the only third-party exception (see [NOTICE](NOTICE)).
   Alternatively, `/install-github-app` in the Claude Code **CLI** (terminal) does both steps
   interactively; it is not available in the desktop app, on the web or in cloud sessions.
 
+### Automatic pull request review
+Every non-draft pull request from this repository (human, Claude or Dependabot) is reviewed by Claude
+when it is opened, reopened or marked ready for review (`.github/workflows/claude-review.yml`, rules in
+`.github/prompts/pr-review.md`, ADR 0011). Fork pull requests and drafts are skipped. Claude posts one
+summary comment (updated on re-review), inline comments for concrete findings and a label:
+
+| Label | Meaning |
+|---|---|
+| `review: approve` | ✅ Approval recommended: no blocking findings, tests present, CI green |
+| `review: minor-changes` | 💬 Approval recommended after minor changes (🟡/🔵 findings only) |
+| `review: changes-needed` | ❌ Changes needed: a 🔴 blocking finding or CI red |
+
+This is a recommendation only; a human approves and merges. Re-review on demand: comment `@claude review`.
+Dependabot runs cannot see normal repository secrets: store `CLAUDE_CODE_OAUTH_TOKEN` additionally under
+*Settings → Secrets and variables → Dependabot*; without it, Dependabot pull requests are skipped.
+A pull request that changes `claude-review.yml` is not reviewed by the workflow itself.
+
 ## Dependencies
 Versions are managed centrally in `gradle/libs.versions.toml`. Dependabot opens weekly update
 pull requests; merge them when CI is green.

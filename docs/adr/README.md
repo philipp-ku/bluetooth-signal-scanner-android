@@ -18,5 +18,7 @@ To change a decision, add a new ADR that supersedes the old one and set the old 
 | [0007](0007-english-default-language.md) | English as default language | Accepted |
 | [0008](0008-offline-robolectric-runtime.md) | Robolectric runtime resolved by Gradle | Accepted |
 | [0009](0009-import-based-layer-check.md) | Import-based layer check in architecture tests | Accepted |
+| [0010](0010-dependency-license-check-with-licensee.md) | Dependency license check with Licensee | Accepted |
+| [0011](0011-automated-pr-review-by-claude.md) | Automated pull request review by Claude | Accepted |
 
 New ADR: copy [template.md](template.md) to `NNNN-short-title.md` and add it to this table.

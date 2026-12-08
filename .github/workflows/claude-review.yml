@@ -1,4 +1,3 @@
-# PENDING: move to .github/workflows/claude-review.yml (git mv). The Claude GitHub App may not push workflow files.
 # Automatic review of pull requests by Claude: a summary comment, optional inline comments, a
 # recommendation and a label (review: approve | minor-changes | changes-needed). Claude only
 # recommends; it never approves, requests changes formally or merges (ADR 0011).

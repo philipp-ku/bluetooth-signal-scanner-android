@@ -1,6 +1,6 @@
 # BT Signalmesser – Bluetooth Signal Meter (Android)
 
-[![CI](https://github.com/philipp-ku/bluetooth-signal-scanner-android/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/philipp-ku/bluetooth-signal-scanner-android/actions/workflows/ci.yml)
+[![CI](https://github.com/philipp-ku/bluetooth-signal-scanner-android/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/philipp-ku/bluetooth-signal-scanner-android/actions/workflows/ci.yml) [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
 Measures the signal strength (RSSI, in dBm) of all nearby Bluetooth devices and displays it graphically.
 

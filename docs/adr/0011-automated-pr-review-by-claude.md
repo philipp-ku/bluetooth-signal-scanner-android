@@ -24,3 +24,6 @@ secret; otherwise the job skips cleanly.
 Every non-draft pull request gets a consistent first review and a visible label. The review can be wrong;
 CI and the human reviewer remain authoritative. It uses subscription/API quota per pull request. The action
 rejects a changed workflow file, so a pull request changing `claude-review.yml` is not reviewed by it.
+Bot authors (`claude[bot]`, `dependabot[bot]`) cannot be confirmed to have write access, so the workflow sets
+`restrict_untrusted_prs: "false"`; this is safe because fork pull requests are skipped by the job's `if:`
+condition, so only branches pushed to this repository are reviewed.

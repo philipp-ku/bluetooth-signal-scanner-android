@@ -66,3 +66,7 @@ Set the matching label and remove the previous review label on re-review:
 
 Create missing labels with `gh label create "<name>" --color <hex> --description "Claude review"`
 (ignore "already exists"). Then `gh pr edit <n> --add-label "<new>" --remove-label "<other1>" --remove-label "<other2>"`.
+
+## Failure handling
+The review must never end silently "green" without output. If posting the summary comment fails
+(for example because a `gh` command is denied), end with an error so the run turns red.

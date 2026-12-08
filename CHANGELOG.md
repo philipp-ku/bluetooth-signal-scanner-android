@@ -5,6 +5,8 @@ versions follow [Semantic Versioning](https://semver.org/) (`versionName` in `ap
 
 ## [Unreleased]
 
+## [2.2] - 2026-12-08
+
 ### Added
 - The project is licensed under the Apache License 2.0 (`LICENSE`, `NOTICE`). The bundled Bluetooth SIG
   data is explicitly excluded and stays under the copyright of Bluetooth SIG, Inc.

@@ -85,6 +85,10 @@ jobs:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           # Claude itself and Dependabot open pull requests; the action rejects bots by default.
           allowed_bots: "claude,dependabot"
+          # Bot authors (claude[bot], dependabot[bot]) cannot be confirmed to have write access, so the
+          # action would deny gh commands and the review could not comment. Safe here: fork PRs are
+          # skipped by the job's if-condition, so only branches pushed to this repository get reviewed.
+          restrict_untrusted_prs: "false"
           # Reads the CI results of the pull request.
           additional_permissions: |
             actions: read

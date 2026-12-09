@@ -194,8 +194,11 @@ push and pull request.
   category → company (manufacturer data) → service / member UUID; Classic devices by major device class. Identity
   information is merged across packets, never erased.
 - **Error handling:** start failures are `ScanStartResult.Failed(ScanProblem)`; degradations are `ScanWarning`s; runtime
-  problems arrive via `ScanListener.onProblem`. Every problem has a localized status text. Runtime reconciliation of
-  the scan state is incomplete ([#27](https://github.com/philipp-ku/bluetooth-signal-scanner-android/issues/27)).
+  problems arrive via `ScanListener`: `onProblem` for degradations that keep scanning (`ScanProblem.isTerminal` is
+  `false`, e.g. `ClassicDiscoveryNotPermitted`), `onStopped` for terminal ones after which the scanner has already
+  stopped itself (Bluetooth switched off, LE scan failed). The scanner owns the "is scanning" state
+  (`SignalScanner.isScanning`, read via `IsScanning`); the ViewModel keeps no copy. `AndroidSignalScanner` watches
+  `ACTION_STATE_CHANGED` (`BluetoothStateWatcher`) while scanning. Every problem has a localized status text.
 - **Permissions:** Android 12+: `BLUETOOTH_SCAN` (without `neverForLocation`, [ADR 0006](../adr/0006-scan-permission-without-neverforlocation.md)),
   `BLUETOOTH_CONNECT` for names, `ACCESS_FINE_LOCATION` optional but recommended; up to Android 11: location.
 - **Internationalization:** all texts in `strings.xml` (EN default, DE), `TranslationCompletenessTest`

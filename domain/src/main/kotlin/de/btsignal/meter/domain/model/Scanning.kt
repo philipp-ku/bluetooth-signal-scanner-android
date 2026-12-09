@@ -30,8 +30,17 @@ enum class ScanWarning {
     LOCATION_PERMISSION_MISSING,
 }
 
-/** Reasons why scanning is not (or no longer) possible. */
+/**
+ * Reasons why scanning is not (or no longer) possible or limited. All problems are terminal except
+ * [ClassicDiscoveryNotPermitted], where Bluetooth LE scanning keeps running.
+ */
 sealed interface ScanProblem {
+
+    /**
+     * `true` if the problem ends scanning (the scanner stops itself and reports it via `ScanListener.onStopped`),
+     * `false` if scanning continues in a degraded way (`ScanListener.onProblem`).
+     */
+    val isTerminal: Boolean get() = true
 
     /** The device has no Bluetooth hardware. */
     data object BluetoothUnavailable : ScanProblem
@@ -43,7 +52,9 @@ sealed interface ScanProblem {
     data object PermissionDenied : ScanProblem
 
     /** The permission for Bluetooth Classic discovery was revoked while scanning. */
-    data object ClassicDiscoveryNotPermitted : ScanProblem
+    data object ClassicDiscoveryNotPermitted : ScanProblem {
+        override val isTerminal: Boolean get() = false
+    }
 
     /**
      * The platform aborted the Bluetooth LE scan.

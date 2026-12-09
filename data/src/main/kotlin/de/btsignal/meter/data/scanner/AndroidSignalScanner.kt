@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.location.LocationManager
 import android.os.Build
+import de.btsignal.meter.domain.model.Advertisement
 import de.btsignal.meter.domain.model.ScanProblem
 import de.btsignal.meter.domain.model.ScanStartResult
 import de.btsignal.meter.domain.model.ScanWarning
@@ -26,6 +27,8 @@ class AndroidSignalScanner(context: Context, clock: Clock) : SignalScanner {
     private val lowEnergy = adapter?.let { LowEnergyScanner(it, clock) }
     private val classic = adapter?.let { ClassicDiscovery(appContext, it, clock) }
 
+    private val stateWatcher = adapter?.let { BluetoothStateWatcher(appContext) }
+
     override var isScanning = false
         private set
 
@@ -39,9 +42,11 @@ class AndroidSignalScanner(context: Context, clock: Clock) : SignalScanner {
         if (isScanning) return ScanStartResult.Started(currentWarnings(lowEnergyActive = lowEnergy?.isRunning == true))
         val adapter = adapter ?: return ScanStartResult.Failed(ScanProblem.BluetoothUnavailable)
         if (!adapter.isEnabled) return ScanStartResult.Failed(ScanProblem.BluetoothDisabled)
+        val guarded = guard(listener)
         return try {
-            val lowEnergyActive = lowEnergy?.start(listener) == true
-            classic?.start(listener)
+            val lowEnergyActive = lowEnergy?.start(guarded) == true
+            classic?.start(guarded)
+            stateWatcher?.start { guarded.onProblem(ScanProblem.BluetoothDisabled) }
             isScanning = true
             ScanStartResult.Started(currentWarnings(lowEnergyActive))
         } catch (_: SecurityException) {
@@ -51,9 +56,29 @@ class AndroidSignalScanner(context: Context, clock: Clock) : SignalScanner {
     }
 
     override fun stop() {
+        stateWatcher?.stop()
         lowEnergy?.stop()
         classic?.stop()
         isScanning = false
+    }
+
+    /**
+     * Wraps [listener] so that a terminal problem first stops every part of the scanner and only then reaches
+     * the listener as `onStopped`. Otherwise the scanner would keep claiming to scan after a failure.
+     */
+    private fun guard(listener: ScanListener) = object : ScanListener {
+        override fun onAdvertisement(advertisement: Advertisement) = listener.onAdvertisement(advertisement)
+
+        override fun onProblem(problem: ScanProblem) {
+            if (!problem.isTerminal) {
+                listener.onProblem(problem)
+            } else if (isScanning) {
+                stop()
+                listener.onStopped(problem)
+            }
+        }
+
+        override fun onStopped(problem: ScanProblem) = onProblem(problem)
     }
 
     /** Limitations that reduce or prevent results although scanning has started. */

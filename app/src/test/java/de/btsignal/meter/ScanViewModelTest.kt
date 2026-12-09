@@ -1,8 +1,10 @@
 package de.btsignal.meter
 
+import de.btsignal.meter.R
 import de.btsignal.meter.domain.model.Advertisement
 import de.btsignal.meter.domain.model.DeviceAddress
 import de.btsignal.meter.domain.model.DeviceFilter
+import de.btsignal.meter.domain.model.LowEnergyScanFailure
 import de.btsignal.meter.domain.model.ScanProblem
 import de.btsignal.meter.domain.model.ScanStartResult
 import de.btsignal.meter.domain.model.ScanWarning
@@ -12,6 +14,7 @@ import de.btsignal.meter.domain.tracking.DeviceRegistry
 import de.btsignal.meter.domain.usecase.ClearDevices
 import de.btsignal.meter.domain.usecase.GetDeviceOverview
 import de.btsignal.meter.domain.usecase.IdentifyDevice
+import de.btsignal.meter.domain.usecase.IsScanning
 import de.btsignal.meter.domain.usecase.LoadFilter
 import de.btsignal.meter.domain.usecase.RecordAdvertisement
 import de.btsignal.meter.domain.usecase.SaveFilter
@@ -60,6 +63,7 @@ class ScanViewModelTest {
         ScanViewModel(
             startScanning = StartScanning(scanner, RecordAdvertisement(registry, IdentifyDevice(NoAssignedNumbers))),
             stopScanning = StopScanning(scanner),
+            isScanningNow = IsScanning(scanner),
             setClassicDiscovery = SetClassicDiscovery(scanner),
             getDeviceOverview = GetDeviceOverview(registry, clock),
             clearDevices = ClearDevices(registry),
@@ -109,6 +113,35 @@ class ScanViewModelTest {
         val event = viewModel.events.value!!
         assertEquals(ScanEvent.REQUEST_ENABLE_BLUETOOTH, event.consume())
         assertNull(event.consume())
+    }
+
+    @Test
+    fun `bluetooth switched off while scanning stops scanning and offers to enable it`() {
+        viewModel.startScan()
+        scanner.stopBy(ScanProblem.BluetoothDisabled)
+
+        assertFalse(state.isScanning)
+        assertFalse(viewModel.isScanning)
+        assertEquals(resources.getString(R.string.problem_bluetooth_disabled), state.status.text)
+        assertEquals(ScanEvent.REQUEST_ENABLE_BLUETOOTH, viewModel.events.value!!.consume())
+    }
+
+    @Test
+    fun `low energy failure ends scanning and start restarts the scanner`() {
+        viewModel.startScan()
+        scanner.stopBy(ScanProblem.LowEnergyScanFailed(LowEnergyScanFailure.INTERNAL_ERROR))
+        assertFalse(state.isScanning)
+
+        viewModel.startScan()
+        assertTrue(state.isScanning)
+        assertEquals(2, scanner.startCount)
+    }
+
+    @Test
+    fun `degradation keeps scanning`() {
+        viewModel.startScan()
+        scanner.fail(ScanProblem.ClassicDiscoveryNotPermitted)
+        assertTrue(state.isScanning)
     }
 
     @Test

@@ -14,7 +14,6 @@ import de.btsignal.meter.domain.port.Clock
 /**
  * Screen state as kept by the view model (not yet formatted).
  *
- * @property isScanning `true` while scanning is running.
  * @property status state of scanning.
  * @property filter the active device filter.
  * @property selected address of the selected device, if any.
@@ -22,7 +21,6 @@ import de.btsignal.meter.domain.port.Clock
  * @property classicDiscoveryEnabled whether Bluetooth Classic discovery is switched on.
  */
 data class ScreenModel(
-    val isScanning: Boolean = false,
     val status: ScanStatus = ScanStatus.Idle,
     val filter: DeviceFilter = DeviceFilter(),
     val selected: DeviceAddress? = null,
@@ -47,13 +45,14 @@ class ScanUiStateMapper(
     /**
      * @param overview the current devices.
      * @param screen the current screen state.
+     * @param isScanning whether the scanner is running; owned by the scanner, not part of [screen].
      * @return the complete display state.
      */
-    fun map(overview: DeviceOverview, screen: ScreenModel): ScanUiState {
+    fun map(overview: DeviceOverview, screen: ScreenModel, isScanning: Boolean): ScanUiState {
         val nowMs = clock.nowMs()
         val selected = screen.selected?.let(overview::find)
         return ScanUiState(
-            isScanning = screen.isScanning,
+            isScanning = isScanning,
             status = status(screen.status),
             summary = summary(overview),
             selectionDetail = selected?.let(::selectionDetail),

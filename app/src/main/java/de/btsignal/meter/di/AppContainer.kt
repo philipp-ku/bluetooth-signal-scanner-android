@@ -16,6 +16,7 @@ import de.btsignal.meter.domain.tracking.DeviceRegistry
 import de.btsignal.meter.domain.usecase.ClearDevices
 import de.btsignal.meter.domain.usecase.GetDeviceOverview
 import de.btsignal.meter.domain.usecase.IdentifyDevice
+import de.btsignal.meter.domain.usecase.IsScanning
 import de.btsignal.meter.domain.usecase.LoadFilter
 import de.btsignal.meter.domain.usecase.RecordAdvertisement
 import de.btsignal.meter.domain.usecase.SaveFilter
@@ -55,6 +56,7 @@ class AppContainer(context: Context) {
             ScanViewModel(
                 startScanning = StartScanning(scanner, recordAdvertisement),
                 stopScanning = StopScanning(scanner),
+                isScanningNow = IsScanning(scanner),
                 setClassicDiscovery = SetClassicDiscovery(scanner),
                 getDeviceOverview = GetDeviceOverview(registry, clock),
                 clearDevices = ClearDevices(registry),

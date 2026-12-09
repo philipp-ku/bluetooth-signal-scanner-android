@@ -9,6 +9,7 @@ import de.btsignal.meter.domain.model.ScanProblem
 import de.btsignal.meter.domain.model.ScanStartResult
 import de.btsignal.meter.domain.usecase.ClearDevices
 import de.btsignal.meter.domain.usecase.GetDeviceOverview
+import de.btsignal.meter.domain.usecase.IsScanning
 import de.btsignal.meter.domain.usecase.LoadFilter
 import de.btsignal.meter.domain.usecase.SaveFilter
 import de.btsignal.meter.domain.usecase.SetClassicDiscovery
@@ -20,10 +21,13 @@ import de.btsignal.meter.domain.usecase.StopScanning
  *
  * @param refreshScheduler refreshes the display periodically while the screen is visible.
  */
-@Suppress("TooManyFunctions") // One public function per user action on the screen.
+// TooManyFunctions: one public function per user action on the screen.
+// LongParameterList: manual DI, one use case per action, no framework to group them.
+@Suppress("TooManyFunctions", "LongParameterList")
 class ScanViewModel(
     private val startScanning: StartScanning,
     private val stopScanning: StopScanning,
+    private val isScanningNow: IsScanning,
     private val setClassicDiscovery: SetClassicDiscovery,
     private val getDeviceOverview: GetDeviceOverview,
     private val clearDevices: ClearDevices,
@@ -46,15 +50,15 @@ class ScanViewModel(
     private var screen = ScreenModel(filter = loadFilter())
     private var resumeScanWhenVisible = false
 
-    /** `true` while scanning is running. */
-    val isScanning: Boolean get() = screen.isScanning
+    /** `true` while scanning is running; read from the scanner, which owns this state. */
+    val isScanning: Boolean get() = isScanningNow()
 
     // --- Scanning ------------------------------------------------------------------------------
 
     /** Starts scanning. The activity has requested the permissions beforehand. */
     fun startScan() {
-        when (val result = startScanning(::onScanProblem)) {
-            is ScanStartResult.Started -> update(isScanning = true, status = ScanStatus.Scanning(result.warnings))
+        when (val result = startScanning(::onScanProblem, ::onScanStopped)) {
+            is ScanStartResult.Started -> update(status = ScanStatus.Scanning(result.warnings))
             is ScanStartResult.Failed -> onStartFailed(result.problem)
         }
     }
@@ -62,7 +66,7 @@ class ScanViewModel(
     /** Stops scanning; recorded devices are kept. */
     fun stopScan() {
         stopScanning()
-        update(isScanning = false, status = ScanStatus.Stopped)
+        update(status = ScanStatus.Stopped)
     }
 
     /** The user denied the Bluetooth permissions. */
@@ -72,11 +76,14 @@ class ScanViewModel(
     fun onBluetoothEnableDeclined() = update(status = ScanStatus.BluetoothEnableDeclined)
 
     private fun onStartFailed(problem: ScanProblem) {
-        update(isScanning = false, status = ScanStatus.Problem(problem))
+        update(status = ScanStatus.Problem(problem))
         if (problem == ScanProblem.BluetoothDisabled) {
             mutableEvents.value = OneTimeEvent(ScanEvent.REQUEST_ENABLE_BLUETOOTH)
         }
     }
+
+    /** The scanner ended by itself; its state is already updated, so the display only has to follow. */
+    private fun onScanStopped(problem: ScanProblem) = onStartFailed(problem)
 
     private fun onScanProblem(problem: ScanProblem) = update(status = ScanStatus.Problem(problem))
 
@@ -94,9 +101,8 @@ class ScanViewModel(
     /** Saves battery: pauses scanning while nobody is looking. */
     fun onScreenHidden() {
         refreshScheduler.stop()
-        if (screen.isScanning) {
+        if (isScanning) {
             stopScanning()
-            screen = screen.copy(isScanning = false)
             resumeScanWhenVisible = true
         }
     }
@@ -143,14 +149,12 @@ class ScanViewModel(
     // --- State ------------------------------------------------------------------------------------
 
     private fun update(
-        isScanning: Boolean = screen.isScanning,
         status: ScanStatus = screen.status,
         selected: DeviceAddress? = screen.selected,
         displayMode: DisplayMode = screen.displayMode,
         classicDiscoveryEnabled: Boolean = screen.classicDiscoveryEnabled,
     ) {
         screen = screen.copy(
-            isScanning = isScanning,
             status = status,
             selected = selected,
             displayMode = displayMode,
@@ -164,7 +168,7 @@ class ScanViewModel(
         val overview = getDeviceOverview(screen.filter)
         val selected = screen.selected
         if (selected != null && overview.find(selected) == null) screen = screen.copy(selected = null)
-        mutableUiState.value = uiStateMapper.map(overview, screen)
+        mutableUiState.value = uiStateMapper.map(overview, screen, isScanning)
     }
 
     override fun onCleared() {

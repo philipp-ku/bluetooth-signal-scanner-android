@@ -15,8 +15,14 @@ class FakeScanner(var startResult: ScanStartResult = ScanStartResult.Started(emp
     override var isScanning = false
     override var classicDiscoveryEnabled = true
 
+    /** Number of calls of [start] that actually started the scanner. */
+    var startCount = 0
+        private set
+
     override fun start(listener: ScanListener): ScanStartResult {
+        if (isScanning) return startResult
         this.listener = listener
+        if (startResult is ScanStartResult.Started) startCount++
         isScanning = startResult is ScanStartResult.Started
         return startResult
     }
@@ -31,6 +37,14 @@ class FakeScanner(var startResult: ScanStartResult = ScanStartResult.Started(emp
 
     /** Reports a problem as if it had occurred while scanning. */
     fun fail(problem: ScanProblem) = listener!!.onProblem(problem)
+
+    /** Ends scanning as if the scanner had stopped itself because of [problem]. */
+    fun stopBy(problem: ScanProblem) {
+        val stopped = listener!!
+        isScanning = false
+        listener = null
+        stopped.onStopped(problem)
+    }
 }
 
 /** [FilterSettingsStore] keeping the filter in memory. */

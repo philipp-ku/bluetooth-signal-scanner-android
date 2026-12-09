@@ -5,6 +5,11 @@ versions follow [Semantic Versioning](https://semver.org/) (`versionName` in `ap
 
 ## [Unreleased]
 
+### Fixed
+- Switching Bluetooth off while scanning now stops the scan, shows the "Bluetooth is off" problem and offers to
+  switch it on again, instead of showing "Scanning …" forever.
+- After a failed Bluetooth LE scan, tapping Start restarts the scan.
+
 ## [2.2] - 2026-12-08
 
 ### Added

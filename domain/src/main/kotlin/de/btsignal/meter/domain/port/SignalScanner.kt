@@ -7,7 +7,10 @@ import de.btsignal.meter.domain.model.ScanStartResult
 /** Source of signal strength measurements from nearby devices, e.g. Bluetooth LE and Bluetooth Classic. */
 interface SignalScanner {
 
-    /** `true` while scanning is running. */
+    /**
+     * `true` while scanning is running. The scanner is the only owner of this state: it becomes `false` on [stop]
+     * and before [ScanListener.onStopped] is called.
+     */
     val isScanning: Boolean
 
     /**
@@ -17,7 +20,8 @@ interface SignalScanner {
     var classicDiscoveryEnabled: Boolean
 
     /**
-     * Starts scanning. Starting an already running scanner has no effect.
+     * Starts scanning. Starting a running scanner has no effect; after [ScanListener.onStopped] the scanner
+     * is not running any more, so that a new start really restarts it.
      *
      * @param listener receives every measurement and problems occurring while scanning.
      * @return whether scanning was started, including any limitations.
@@ -34,6 +38,15 @@ interface ScanListener {
     /** Called for every received measurement. */
     fun onAdvertisement(advertisement: Advertisement)
 
-    /** Called when a problem occurs after scanning has started. */
+    /**
+     * Called when scanning continues in a degraded way, i.e. for a [ScanProblem] that is not
+     * [ScanProblem.isTerminal].
+     */
     fun onProblem(problem: ScanProblem)
+
+    /**
+     * Called when the scanner has stopped by itself because of a [ScanProblem.isTerminal] problem. The scanner
+     * is already stopped ([SignalScanner.isScanning] is `false`) and calls the listener no more.
+     */
+    fun onStopped(problem: ScanProblem)
 }

@@ -2,7 +2,8 @@
 
 Guidance for AI coding agents (and humans) working on this repository, in the tool-independent
 [AGENTS.md](https://agents.md) format. Read `README.md` for what the app does; this file covers how to
-work on it. Background for design decisions: `docs/adr/`.
+work on it. Architecture overview (runtime flows, threading, known technical debt):
+`docs/architecture/README.md`; background for design decisions: `docs/adr/`. Update both when a change affects them.
 
 ## Project in one paragraph
 Android app (Kotlin, minSdk 23, targetSdk 35) that measures the signal strength of nearby Bluetooth

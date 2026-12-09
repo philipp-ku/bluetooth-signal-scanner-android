@@ -20,5 +20,10 @@ To change a decision, add a new ADR that supersedes the old one and set the old 
 | [0009](0009-import-based-layer-check.md) | Import-based layer check in architecture tests | Accepted |
 | [0010](0010-dependency-license-check-with-licensee.md) | Dependency license check with Licensee | Accepted |
 | [0011](0011-automated-pr-review-by-claude.md) | Automated pull request review by Claude | Accepted |
+| [0012](0012-pull-based-ui-refresh-on-main-thread.md) | Pull-based UI refresh on the main thread | Accepted |
+| [0013](0013-scan-only-while-visible.md) | Scan only while the screen is visible | Accepted |
+
+The overall architecture (context, building blocks, runtime, concepts, risks) is described in
+[docs/architecture](../architecture/README.md).
 
 New ADR: copy [template.md](template.md) to `NNNN-short-title.md` and add it to this table.

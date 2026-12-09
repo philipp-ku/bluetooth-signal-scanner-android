@@ -59,32 +59,22 @@ The SIG tables are refreshed at build time by `./gradlew :data:updateSigDatabase
 ### 5.1 Modules and allowed dependencies
 
 ```mermaid
+%%{init: {"flowchart": {"curve": "linear"}}}%%
 flowchart TB
-    subgraph app[":app"]
-        ui["ui/<br/>MainActivity, ScanScreen, widgets"]
-        presentation["presentation/<br/>ScanViewModel, ScanUiStateMapper, DeviceTextFormatter"]
-        di["di/<br/>AppContainer (composition root)"]
-    end
-    subgraph data[":data (Android adapters)"]
-        scanner["scanner/<br/>AndroidSignalScanner, LowEnergyScanner, ClassicDiscovery, ScanResultMapper"]
-        assigned["assignednumbers/<br/>AssetAssignedNumbers"]
-        settings["settings/, time/<br/>SharedPreferencesFilterStore, ElapsedRealtimeClock"]
-    end
-    subgraph domain[":domain (pure Kotlin)"]
-        usecase["usecase/"]
-        model["model/"]
-        port["port/ (interfaces)"]
-        rules["tracking/, policy/, identification/"]
-    end
+    ui["<b>app: ui/</b><br/>MainActivity, ScanScreen, widgets"]
+    di["<b>app: di/</b><br/>AppContainer (composition root)"]
+    presentation["<b>app: presentation/</b><br/>ScanViewModel, ScanUiStateMapper,<br/>DeviceTextFormatter"]
+    data["<b>:data</b> (Android adapters)<br/>scanner/, assignednumbers/,<br/>settings/, time/"]
+    domain["<b>:domain</b> (pure Kotlin)<br/>model/, port/ (interfaces), usecase/,<br/>tracking/, policy/, identification/"]
     ui --> presentation
-    ui --> domain
-    presentation --> domain
     di --> presentation
     di --> data
-    di --> domain
-    data --> port
-    data --> model
+    presentation --> domain
+    data --> domain
 ```
+
+For readability the diagram omits the arrows `ui` → `domain` and `di` → `domain`; both are allowed as well.
+`:data` only uses the ports and models of `:domain`.
 
 `:konsist-test` checks these arrows on every build (`LayerDependencyTest`), plus conventions (`ConventionTest`).
 

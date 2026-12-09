@@ -69,6 +69,8 @@ Three Gradle modules; dependencies only point inwards (`app → data → domain`
 - **data**: Android adapters (Bluetooth scanning, assets, SharedPreferences). Translates Android objects into domain models.
 - **app**: `ScanViewModel` calls the use cases and produces a fully formatted `ScanUiState`; `ScanScreen` and the widgets only display it. All texts live in `res/values/strings.xml`.
 
+The full architecture documentation (context, building blocks, runtime flows, cross-cutting concepts such as threading and time base, quality goals, risks) is in [docs/architecture](docs/architecture/README.md).
+
 Architecture tests (`konsist-test` module, using [Konsist](https://docs.konsist.lemonappdev.com/)) check the dependency rule and project conventions on the source code; they fail as soon as, for example, the domain imports Android classes.
 
 Tests per layer: `./gradlew test` (domain: plain JUnit tests with fakes; data: parser and the real SIG tables; app: view model, formatting in both languages, translation completeness and screenshots under Robolectric).

@@ -65,6 +65,10 @@ di → domain, data, presentation. Fix a violation by moving code, not by weaken
   The in-app library list is generated; do not maintain it by hand.
 - **Static analysis**: fix detekt findings in code. A suppression needs a reason in a comment;
   rule changes go into `config/detekt/detekt.yml` with a justification.
+- **Branches**: descriptive English names `<type>/<short-kebab-case-topic>`, e.g. `feat/radar-zoom`,
+  `fix/scan-restart-after-permission`, `docs/architecture-overview`, `release/2.3`. Types: `feat`, `fix`,
+  `docs`, `refactor`, `test`, `build`, `ci`, `chore`, `release`. No random or session-generated names.
+  One branch per topic.
 - **Commits**: English, imperative subject line, body explains the why. Add user-visible changes to
   `CHANGELOG.md` (section "Unreleased").
 - **Decisions**: record architecturally significant decisions as a new ADR in `docs/adr/`.

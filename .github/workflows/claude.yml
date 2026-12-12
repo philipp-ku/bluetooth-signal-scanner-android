@@ -56,6 +56,9 @@ jobs:
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          # Descriptive branch names (AGENTS.md): issue number plus the first words of its title,
+          # e.g. claude/issue-42-add-dark-mode-toggle, instead of the default timestamp.
+          branch_name_template: "{{prefix}}{{entityType}}-{{entityNumber}}-{{description}}"
           # Lets Claude read CI results of pull requests.
           additional_permissions: |
             actions: read
